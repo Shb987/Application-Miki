@@ -46,6 +46,30 @@ def decrypt_password(token: str) -> str:
 
 import secrets
 import string
+from datetime import datetime, timezone
+from typing import Optional
+
+
+def resolve_admission_no(*candidates) -> Optional[str]:
+    """Return the first non-empty, non-placeholder admission number."""
+    for candidate in candidates:
+        if candidate is None:
+            continue
+        cleaned = str(candidate).strip()
+        if cleaned and cleaned.lower() not in ("string", "null", "none", "undefined"):
+            return cleaned
+    return None
+
+
+async def sync_edusoft_admission_no(db, student_oid, admission_no: Optional[str]) -> None:
+    """Sync a resolved admission number onto matching EduSoft credential records."""
+    if not admission_no or student_oid is None:
+        return
+    await db.edusoft_credentials.update_many(
+        {"$or": [{"student_id": str(student_oid)}, {"student_id": student_oid}]},
+        {"$set": {"admission_no": admission_no, "updated_at": datetime.now(timezone.utc)}}
+    )
+
 
 def generate_default_edusoft_credentials(student_doc: dict = None, student_id_str: str = ""):
     """

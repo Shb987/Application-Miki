@@ -17,7 +17,13 @@ import re
 from app.core.database import db
 from app.core.settings import settings
 from app.models.edusoft_models import EduSoftStoreCredentials
-from app.utils.crypto import encrypt_password, decrypt_password, generate_default_edusoft_credentials
+from app.utils.crypto import (
+    encrypt_password,
+    decrypt_password,
+    generate_default_edusoft_credentials,
+    resolve_admission_no,
+    sync_edusoft_admission_no,
+)
 
 router = APIRouter()
 
@@ -123,13 +129,18 @@ async def store_edusoft_credentials(
         )
 
     # ── 2. Check: student_id already has credentials? → update ───────────────
-    raw_adm = payload.admission_no or payload.admission_number
-    resolved_admission_no = str(raw_adm).strip() if raw_adm and str(raw_adm).strip().lower() not in ["string", "null", "none", ""] else student.get("admission_no")
+    explicit_admission_no = resolve_admission_no(
+        payload.admission_no,
+        payload.admission_number,
+        payload.edusoft_admission_number,
+        payload.edusoft_student_admission_number,
+    )
+    resolved_admission_no = explicit_admission_no or resolve_admission_no(student.get("admission_no"))
 
-    if resolved_admission_no and not student.get("admission_no"):
+    if explicit_admission_no and explicit_admission_no != student.get("admission_no"):
         await db.students.update_one(
             {"_id": student["_id"]},
-            {"$set": {"admission_no": resolved_admission_no}}
+            {"$set": {"admission_no": explicit_admission_no}}
         )
 
     cred_query = [{"student_id": payload.student_id}]
@@ -347,6 +358,8 @@ class EduSoftUpdateStudent(BaseModel):
     category: Optional[str] = Field(None, description="Updated curriculum category")
     admission_no: Optional[str] = Field(None, description="Updated student admission number")
     admission_number: Optional[str] = Field(None, description="Admission number alias")
+    edusoft_admission_number: Optional[str] = Field(None, description="EduSoft admission number alias")
+    edusoft_student_admission_number: Optional[str] = Field(None, description="EduSoft student admission number alias")
 
 
 @router.post(
@@ -440,11 +453,18 @@ async def edusoft_update_student(
         update_doc["mobileno"] = resolved_phone
         update_doc["mobile_no"] = resolved_phone
 
-    raw_adm = payload.admission_no or payload.admission_number
-    if raw_adm and str(raw_adm).strip().lower() not in ["string", "null", "none", ""]:
-        update_doc["admission_no"] = str(raw_adm).strip()
+    resolved_adm = resolve_admission_no(
+        payload.admission_no,
+        payload.admission_number,
+        payload.edusoft_admission_number,
+        payload.edusoft_student_admission_number,
+    )
+    if resolved_adm:
+        update_doc["admission_no"] = resolved_adm
 
     await db.students.update_one({"_id": student["_id"]}, {"$set": update_doc})
+    if resolved_adm:
+        await sync_edusoft_admission_no(db, student["_id"], resolved_adm)
 
     # Ensure school association remains resolved and preserved
     try:
@@ -492,7 +512,8 @@ async def edusoft_update_student(
         "student_id": str(student["_id"]),
         "student_class": update_doc.get("student_class") or student.get("student_class"),
         "guardian_phone": update_doc.get("guardian_phone") or student.get("guardian_phone"),
-        "student_phone": resolved_phone or student.get("student_phone")
+        "student_phone": resolved_phone or student.get("student_phone"),
+        "admission_no": resolved_adm or student.get("admission_no")
     }
 
 

@@ -19,6 +19,7 @@ from fastapi import BackgroundTasks
 from app.services.future_study_service import generate_and_store_future_study
 from app.utils.question_evaluator import evaluate_question_answer
 from app.utils.timezone_utils import get_ist_now, to_ist_iso
+from app.utils.crypto import resolve_admission_no
 
 
 router = APIRouter(tags=["User"])
@@ -528,15 +529,14 @@ async def enrich_edusoft_flag(students: list) -> list:
         s["is_edusoft_registered"] = bool(
             reg_via in ("external_api", "edusoft_api") or sid in edusoft_creds_by_sid
         )
-        raw_adm = (
-            s.get("edusoft_student_admission_number")
-            or s.get("edusoft_admission_number")
-            or s.get("admission_no")
-            or s.get("admission_number")
-            or cred.get("admission_no")
-            or cred.get("admission_number")
+        s["edusoft_student_admission_number"] = resolve_admission_no(
+            s.get("edusoft_student_admission_number"),
+            s.get("edusoft_admission_number"),
+            s.get("admission_no"),
+            s.get("admission_number"),
+            cred.get("admission_no"),
+            cred.get("admission_number"),
         )
-        s["edusoft_student_admission_number"] = str(raw_adm).strip() if raw_adm is not None and str(raw_adm).strip() else None
         raw_edusoft_sid = cred.get("username") or s.get("edusoft_student_id")
         s["edusoft_student_id"] = str(raw_edusoft_sid).strip() if raw_edusoft_sid is not None and str(raw_edusoft_sid).strip() else None
     return students

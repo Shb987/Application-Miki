@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from bson import ObjectId
 from app.core.database import db
 from app.core.settings import settings
+from app.utils.crypto import resolve_admission_no, sync_edusoft_admission_no
 import re
 
 router = APIRouter()
@@ -67,12 +68,16 @@ class ExternalStudentRegistration(BaseModel):
     category: Optional[str] = Field("SCERT", description="Curriculum category (e.g. NCERT, SCERT). Defaults to SCERT.")
     admission_no: Optional[str] = Field(None, description="Student's admission number")
     admission_number: Optional[str] = Field(None, description="Admission number alias")
+    edusoft_admission_number: Optional[str] = Field(None, description="EduSoft admission number alias")
+    edusoft_student_admission_number: Optional[str] = Field(None, description="EduSoft student admission number alias")
 
     def get_resolved_admission_no(self) -> Optional[str]:
-        for candidate in [self.admission_no, self.admission_number]:
-            if candidate and str(candidate).strip().lower() not in ["string", "null", "none", ""]:
-                return str(candidate).strip()
-        return None
+        return resolve_admission_no(
+            self.admission_no,
+            self.admission_number,
+            self.edusoft_admission_number,
+            self.edusoft_student_admission_number,
+        )
 
     def get_resolved_student_phone(self) -> Optional[str]:
         # Resolve dedicated student phone candidates in priority order
@@ -161,6 +166,18 @@ class ExternalStudentUpdate(BaseModel):
     parent_phone: Optional[str] = Field(None, description="Parent phone alias")
     parent_mobile: Optional[str] = Field(None, description="Parent mobile alias")
     category: Optional[str] = Field(None, description="Curriculum category (SCERT/NCERT)")
+    admission_no: Optional[str] = Field(None, description="Updated student admission number")
+    admission_number: Optional[str] = Field(None, description="Admission number alias")
+    edusoft_admission_number: Optional[str] = Field(None, description="EduSoft admission number alias")
+    edusoft_student_admission_number: Optional[str] = Field(None, description="EduSoft student admission number alias")
+
+    def get_resolved_admission_no(self) -> Optional[str]:
+        return resolve_admission_no(
+            self.admission_no,
+            self.admission_number,
+            self.edusoft_admission_number,
+            self.edusoft_student_admission_number,
+        )
 
     def get_resolved_student_phone(self) -> Optional[str]:
         for candidate in [
@@ -418,11 +435,14 @@ async def external_register_student(
                     "username": auto_username,
                     "password_enc": encrypted_pwd,
                     "school_link": payload.link,
+                    "admission_no": resolved_admission_no or existing_student.get("admission_no"),
                     "created_at": datetime.now(timezone.utc),
                     "registered_via": "external_api_existing"
                 })
             except Exception as e:
                 print(f"[EduSoft] Auto credential creation warning: {e}")
+        elif resolved_admission_no:
+            await sync_edusoft_admission_no(db, existing_student["_id"], resolved_admission_no)
 
         # Ensure parent is linked in usertable
         if resolved_g_phone and resolved_g_phone != "0000000000":
@@ -704,7 +724,13 @@ async def external_update_student(
             update_fields["school_name"] = school.get("name", "")
             update_fields["school_link"] = payload.link
 
+    resolved_admission_no = payload.get_resolved_admission_no()
+    if resolved_admission_no:
+        update_fields["admission_no"] = resolved_admission_no
+
     await db.students.update_one({"_id": student["_id"]}, {"$set": update_fields})
+    if resolved_admission_no:
+        await sync_edusoft_admission_no(db, student["_id"], resolved_admission_no)
 
     # Update usertable if phone numbers changed
     if resolved_g_phone and resolved_g_phone != "0000000000":
@@ -745,6 +771,7 @@ async def external_update_student(
         "student_id": str(student["_id"]),
         "student_class": update_fields.get("student_class") or student.get("student_class"),
         "guardian_phone": update_fields.get("guardian_phone") or student.get("guardian_phone"),
-        "student_phone": resolved_st_phone or student.get("student_phone")
+        "student_phone": resolved_st_phone or student.get("student_phone"),
+        "admission_no": resolved_admission_no or student.get("admission_no")
     }
 

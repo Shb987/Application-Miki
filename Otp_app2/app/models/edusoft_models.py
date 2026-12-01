@@ -8,6 +8,8 @@ class EduSoftStoreCredentials(BaseModel):
     password: str   = Field(..., description="Auto-generated EduSoft password (will be encrypted and stored)")
     admission_no: Optional[str] = Field(None, description="Student admission number")
     admission_number: Optional[str] = Field(None, description="Admission number alias")
+    edusoft_admission_number: Optional[str] = Field(None, description="EduSoft admission number alias")
+    edusoft_student_admission_number: Optional[str] = Field(None, description="EduSoft student admission number alias")
 
     @field_validator("student_id")
     @classmethod

@@ -32,6 +32,12 @@
         border-color: #f39c12;
     }
 
+    #wordle-table-wrapper,
+    #squares-table-wrapper,
+    #puzzle-table-wrapper {
+        overflow-anchor: none;
+    }
+
     /* Dropzone & Premium Form Styling */
     .pz-dropzone {
         border: 2px dashed #cbd5e1;
@@ -716,10 +722,10 @@
         return `
             <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top">
                 <div class="d-flex align-items-center gap-2 mb-2 mb-md-0">
-                    <button class="btn btn-sm btn-outline-secondary" ${prevDisabled} onclick="${changePageFnName}(${currentPage - 1})" style="border-radius: 8px;">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" ${prevDisabled} onclick="${changePageFnName}(${currentPage - 1})" style="border-radius: 8px;">
                         <i data-feather="chevron-left" style="width: 14px; height: 14px; margin-bottom: 2px;"></i> Previous
                     </button>
-                    <button class="btn btn-sm btn-outline-secondary" ${nextDisabled} onclick="${changePageFnName}(${currentPage + 1})" style="border-radius: 8px;">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" ${nextDisabled} onclick="${changePageFnName}(${currentPage + 1})" style="border-radius: 8px;">
                         Next <i data-feather="chevron-right" style="width: 14px; height: 14px; margin-bottom: 2px;"></i>
                     </button>
                     <span class="ms-2 text-muted fw-semibold" style="font-size: 0.85rem;">Page ${currentPage} of ${totalPages}</span>
@@ -731,19 +737,44 @@
         `;
     }
 
+    function scrollGamesPageToTop() {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        if (document.scrollingElement) {
+            document.scrollingElement.scrollTop = 0;
+        }
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        document.querySelectorAll('.page-wrapper, .page-body-wrapper, .page-body, #panel-wordle, #panel-squares, #panel-puzzle, .table-responsive').forEach((el) => {
+            if (el.scrollTop) el.scrollTop = 0;
+            if (el.scrollLeft) el.scrollLeft = 0;
+        });
+    }
+
+    async function changeGamePage(setPageFn, loadFn, newPage) {
+        setPageFn(newPage);
+        scrollGamesPageToTop();
+        await loadFn();
+        scrollGamesPageToTop();
+        requestAnimationFrame(() => {
+            scrollGamesPageToTop();
+            requestAnimationFrame(scrollGamesPageToTop);
+        });
+        setTimeout(scrollGamesPageToTop, 80);
+    }
+
     function changeWordlePage(newPage) {
-        wordleCurrentPage = newPage;
-        loadWordle();
+        return changeGamePage((p) => { wordleCurrentPage = p; }, loadWordle, newPage);
     }
 
     function changeSquaresPage(newPage) {
-        squaresCurrentPage = newPage;
-        loadSquares();
+        return changeGamePage((p) => { squaresCurrentPage = p; }, loadSquares, newPage);
     }
 
     function changePuzzlePage(newPage) {
-        puzzleCurrentPage = newPage;
-        loadPuzzle();
+        return changeGamePage((p) => { puzzleCurrentPage = p; }, loadPuzzle, newPage);
     }
     function showToastGm(msg, type='success') {
         const toast = document.getElementById('toast-gm');

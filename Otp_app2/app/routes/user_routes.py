@@ -496,7 +496,7 @@ def serialize_mongo_doc(doc):
 
 # --------------------- Fetch Parent Details -------------------------
 async def enrich_edusoft_flag(students: list) -> list:
-    """Attach `is_edusoft_registered` boolean to each serialized student dict."""
+    """Attach `is_edusoft_registered`, `edusoft_student_admission_number`, and `edusoft_student_id` to each serialized student dict."""
     if not students:
         return students
 
@@ -508,25 +508,37 @@ async def enrich_edusoft_flag(students: list) -> list:
             if ObjectId.is_valid(sid):
                 sid_candidates.append(ObjectId(sid))
 
-    edusoft_sids = set()
+    edusoft_creds_by_sid = {}
     if sid_candidates:
         cursor = db.edusoft_credentials.find(
             {
                 "student_id": {"$in": sid_candidates},
                 "registered_via": {"$ne": "auto_provisioned"}
             },
-            {"student_id": 1}
+            {"student_id": 1, "username": 1, "admission_no": 1, "admission_number": 1}
         )
         async for doc in cursor:
             if doc.get("student_id") is not None:
-                edusoft_sids.add(str(doc["student_id"]))
+                edusoft_creds_by_sid[str(doc["student_id"])] = doc
 
     for s in students:
         sid = str(s.get("_id") or "").strip()
         reg_via = str(s.get("registered_via") or "").strip().lower()
+        cred = edusoft_creds_by_sid.get(sid) or {}
         s["is_edusoft_registered"] = bool(
-            reg_via in ("external_api", "edusoft_api") or sid in edusoft_sids
+            reg_via in ("external_api", "edusoft_api") or sid in edusoft_creds_by_sid
         )
+        raw_adm = (
+            s.get("edusoft_student_admission_number")
+            or s.get("edusoft_admission_number")
+            or s.get("admission_no")
+            or s.get("admission_number")
+            or cred.get("admission_no")
+            or cred.get("admission_number")
+        )
+        s["edusoft_student_admission_number"] = str(raw_adm).strip() if raw_adm is not None and str(raw_adm).strip() else None
+        raw_edusoft_sid = cred.get("username") or s.get("edusoft_student_id")
+        s["edusoft_student_id"] = str(raw_edusoft_sid).strip() if raw_edusoft_sid is not None and str(raw_edusoft_sid).strip() else None
     return students
 
 

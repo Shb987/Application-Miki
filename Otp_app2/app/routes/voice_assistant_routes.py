@@ -121,7 +121,7 @@ async def handle_realtime_voice(websocket: WebSocket, student_id: str, session_i
                 session={
                     "instructions": instructions,
                     "modalities": ["audio", "text"],
-                    "voice": "alloy",
+                    "voice": "coral",
                     "input_audio_transcription": {"model": "whisper-1"},
                     "temperature": 0.6,
                     "max_response_output_tokens": 1200,
@@ -540,7 +540,7 @@ async def handle_fallback_voice(websocket: WebSocket, student_id: str, session_i
             # Generate audio speech stream (PCM 24kHz)
             tts_res = await client.audio.speech.create(
                 model="tts-1",
-                voice="alloy",
+                voice="coral",
                 input=ai_text,
                 response_format="pcm"
             )

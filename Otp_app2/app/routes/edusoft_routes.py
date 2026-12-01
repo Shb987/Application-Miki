@@ -22,6 +22,7 @@ from app.utils.crypto import (
     decrypt_password,
     generate_default_edusoft_credentials,
     resolve_admission_no,
+    extract_admission_no_from_payload,
     sync_edusoft_admission_no,
 )
 
@@ -129,13 +130,12 @@ async def store_edusoft_credentials(
         )
 
     # ── 2. Check: student_id already has credentials? → update ───────────────
-    explicit_admission_no = resolve_admission_no(
-        payload.admission_no,
-        payload.admission_number,
-        payload.edusoft_admission_number,
-        payload.edusoft_student_admission_number,
-    )
+    explicit_admission_no = extract_admission_no_from_payload(payload)
     resolved_admission_no = explicit_admission_no or resolve_admission_no(student.get("admission_no"))
+
+    if not explicit_admission_no:
+        extra_keys = list((getattr(payload, "model_extra", None) or {}).keys())
+        print(f"[EduSoft store-credentials WARN] admission_no not provided for student_id='{payload.student_id}', username='{payload.username}'. extra_keys={extra_keys}")
 
     if explicit_admission_no and explicit_admission_no != student.get("admission_no"):
         await db.students.update_one(
@@ -332,9 +332,11 @@ async def get_edusoft_credentials(
 # 🔄 Endpoint 3: Update Student Details / Class
 # ─────────────────────────────────────────────────────────────────────────────
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 class EduSoftUpdateStudent(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     student_id: Optional[str] = Field(None, description="The 24-char hex student ObjectId")
     username: Optional[str] = Field(None, description="EduSoft username (if student_id not provided)")
     student_class: Optional[str] = Field(None, description="Updated student class (e.g. '6', '10')")
@@ -453,12 +455,7 @@ async def edusoft_update_student(
         update_doc["mobileno"] = resolved_phone
         update_doc["mobile_no"] = resolved_phone
 
-    resolved_adm = resolve_admission_no(
-        payload.admission_no,
-        payload.admission_number,
-        payload.edusoft_admission_number,
-        payload.edusoft_student_admission_number,
-    )
+    resolved_adm = extract_admission_no_from_payload(payload)
     if resolved_adm:
         update_doc["admission_no"] = resolved_adm
 

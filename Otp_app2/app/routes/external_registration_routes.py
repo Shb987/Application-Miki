@@ -1,11 +1,11 @@
 from fastapi import APIRouter, HTTPException, Header, Depends
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Optional, Any
 from datetime import datetime, timezone
 from bson import ObjectId
 from app.core.database import db
 from app.core.settings import settings
-from app.utils.crypto import resolve_admission_no, sync_edusoft_admission_no
+from app.utils.crypto import extract_admission_no_from_payload, resolve_admission_no, sync_edusoft_admission_no
 import re
 
 router = APIRouter()
@@ -44,6 +44,8 @@ def calculate_age_from_dob(dob_str: Optional[str]) -> Optional[int]:
 
 
 class ExternalStudentRegistration(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     name: str = Field(..., description="Student's full name")
     student_class: str = Field(..., description="Class / Grade (e.g. '5', '10')")
     division: str = Field(..., description="Division / Section (e.g. 'A', 'B')")
@@ -72,12 +74,7 @@ class ExternalStudentRegistration(BaseModel):
     edusoft_student_admission_number: Optional[str] = Field(None, description="EduSoft student admission number alias")
 
     def get_resolved_admission_no(self) -> Optional[str]:
-        return resolve_admission_no(
-            self.admission_no,
-            self.admission_number,
-            self.edusoft_admission_number,
-            self.edusoft_student_admission_number,
-        )
+        return extract_admission_no_from_payload(self)
 
     def get_resolved_student_phone(self) -> Optional[str]:
         # Resolve dedicated student phone candidates in priority order
@@ -143,6 +140,8 @@ class ExternalStudentRegistration(BaseModel):
 
 
 class ExternalStudentUpdate(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     student_id: Optional[str] = Field(None, description="Miki Student ObjectId (if available)")
     name: Optional[str] = Field(None, description="Student's full name")
     dob: Optional[str] = Field(None, description="Student DOB YYYY-MM-DD")
@@ -172,12 +171,7 @@ class ExternalStudentUpdate(BaseModel):
     edusoft_student_admission_number: Optional[str] = Field(None, description="EduSoft student admission number alias")
 
     def get_resolved_admission_no(self) -> Optional[str]:
-        return resolve_admission_no(
-            self.admission_no,
-            self.admission_number,
-            self.edusoft_admission_number,
-            self.edusoft_student_admission_number,
-        )
+        return extract_admission_no_from_payload(self)
 
     def get_resolved_student_phone(self) -> Optional[str]:
         for candidate in [
@@ -384,6 +378,9 @@ async def external_register_student(
 
     calculated_age = calculate_age_from_dob(payload.dob)
     resolved_admission_no = payload.get_resolved_admission_no()
+    if not resolved_admission_no:
+        extra_keys = list((getattr(payload, "model_extra", None) or {}).keys())
+        print(f"[REGISTRATION WARN] admission_no not provided for student '{payload.name}'. extra_keys={extra_keys}")
 
     if existing_student:
         student_id_str = str(existing_student["_id"])

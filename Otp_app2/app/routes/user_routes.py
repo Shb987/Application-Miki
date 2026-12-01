@@ -516,7 +516,7 @@ async def enrich_edusoft_flag(students: list) -> list:
                 "student_id": {"$in": sid_candidates},
                 "registered_via": {"$ne": "auto_provisioned"}
             },
-            {"student_id": 1, "username": 1, "admission_no": 1, "admission_number": 1}
+            {"student_id": 1, "username": 1, "admission_no": 1, "admission_number": 1, "admissionNo": 1, "adm_no": 1}
         )
         async for doc in cursor:
             if doc.get("student_id") is not None:
@@ -534,9 +534,15 @@ async def enrich_edusoft_flag(students: list) -> list:
             s.get("edusoft_admission_number"),
             s.get("admission_no"),
             s.get("admission_number"),
+            s.get("admissionNo"),
+            s.get("adm_no"),
             cred.get("admission_no"),
             cred.get("admission_number"),
+            cred.get("admissionNo"),
+            cred.get("adm_no"),
         )
+        for duplicate_adm_key in ("admission_no", "admission_number", "edusoft_admission_number", "admissionNo", "adm_no"):
+            s.pop(duplicate_adm_key, None)
         raw_edusoft_sid = cred.get("username") or s.get("edusoft_student_id")
         s["edusoft_student_id"] = str(raw_edusoft_sid).strip() if raw_edusoft_sid is not None and str(raw_edusoft_sid).strip() else None
     return students

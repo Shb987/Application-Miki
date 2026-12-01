@@ -1,8 +1,10 @@
 from typing import Optional
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class EduSoftStoreCredentials(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     student_id: str = Field(..., description="Student ObjectId returned from /api/v1/register-student")
     username: str   = Field(..., description="Auto-generated EduSoft username")
     password: str   = Field(..., description="Auto-generated EduSoft password (will be encrypted and stored)")

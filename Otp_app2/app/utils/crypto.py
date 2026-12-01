@@ -61,6 +61,49 @@ def resolve_admission_no(*candidates) -> Optional[str]:
     return None
 
 
+def extract_admission_no_from_payload(payload) -> Optional[str]:
+    """Extract an admission number from known fields or extra EduSoft payload aliases."""
+    known_keys = (
+        "admission_no",
+        "admission_number",
+        "edusoft_admission_number",
+        "edusoft_student_admission_number",
+        "edusoft_admission_no",
+        "edusoft_student_admission_no",
+        "admissionNo",
+        "admissionNumber",
+        "adm_no",
+        "admNo",
+        "admission_id",
+        "admissionId",
+        "student_admission_no",
+        "student_admission_number",
+        "studentAdmissionNo",
+        "studentAdmissionNumber",
+        "edusoftAdmissionNo",
+        "edusoftAdmissionNumber",
+    )
+    direct = resolve_admission_no(*(getattr(payload, k, None) for k in known_keys))
+    if direct:
+        return direct
+
+    extras = getattr(payload, "model_extra", None) or {}
+    if not isinstance(extras, dict):
+        return None
+
+    from_known_extra = resolve_admission_no(*(extras.get(k) for k in known_keys))
+    if from_known_extra:
+        return from_known_extra
+
+    for k, v in extras.items():
+        norm = str(k).lower().replace("_", "").replace("-", "")
+        if "admission" in norm or "admno" in norm or "admnumber" in norm:
+            found = resolve_admission_no(v)
+            if found:
+                return found
+    return None
+
+
 async def sync_edusoft_admission_no(db, student_oid, admission_no: Optional[str]) -> None:
     """Sync a resolved admission number onto matching EduSoft credential records."""
     if not admission_no or student_oid is None:

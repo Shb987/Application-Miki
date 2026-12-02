@@ -357,7 +357,8 @@ class EduSoftUpdateStudent(BaseModel):
     mob_no: Optional[str] = Field(None, description="Mobile number alias")
     father_phone: Optional[str] = Field(None, description="Father phone alias")
     parent_phone: Optional[str] = Field(None, description="Parent phone alias")
-    category: Optional[str] = Field(None, description="Updated curriculum category")
+    category: Optional[str] = Field(None, description="Updated curriculum category (NCERT/SCERT)")
+    syllabus: Optional[str] = Field(None, description="Updated curriculum syllabus (NCERT/SCERT)")
     admission_no: Optional[str] = Field(None, description="Updated student admission number")
     admission_number: Optional[str] = Field(None, description="Admission number alias")
     edusoft_admission_number: Optional[str] = Field(None, description="EduSoft admission number alias")
@@ -419,8 +420,12 @@ async def edusoft_update_student(
             update_doc["age"] = age
     if payload.guardian_name:
         update_doc["guardian_name"] = payload.guardian_name
-    if payload.category:
-        update_doc["category"] = payload.category
+    if payload.syllabus or payload.category:
+        from app.routes.external_registration_routes import normalize_syllabus_category
+        resolved_cat = normalize_syllabus_category(payload.syllabus or payload.category, default=None)
+        if resolved_cat:
+            update_doc["category"] = resolved_cat
+            update_doc["syllabus"] = resolved_cat
 
     resolved_g_phone = None
     for g_cand in [payload.guardian_phone, payload.father_phone, payload.parent_phone]:

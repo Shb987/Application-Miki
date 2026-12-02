@@ -43,6 +43,18 @@ def calculate_age_from_dob(dob_str: Optional[str]) -> Optional[int]:
     return None
 
 
+def normalize_syllabus_category(value: Optional[str], default: Optional[str] = "SCERT") -> Optional[str]:
+    """Normalize syllabus/category values ('NCERT', 'CERT', 'CBSE' -> 'NCERT'; 'SCERT', 'STATE' -> 'SCERT')."""
+    if not value or str(value).strip().lower() in ["string", "null", "none", ""]:
+        return default
+    v_upper = str(value).strip().upper()
+    if v_upper in ["NCERT", "CERT", "CBSE"]:
+        return "NCERT"
+    if v_upper in ["SCERT", "STATE"]:
+        return "SCERT"
+    return default
+
+
 class ExternalStudentRegistration(BaseModel):
     model_config = ConfigDict(extra="allow")
 
@@ -67,7 +79,8 @@ class ExternalStudentRegistration(BaseModel):
     parent_phone: Optional[str] = Field(None, description="Parent phone alias")
     parent_mobile: Optional[str] = Field(None, description="Parent mobile alias")
     link: str = Field(..., description="Unique school identifier link (used to look up the school)")
-    category: Optional[str] = Field("SCERT", description="Curriculum category (e.g. NCERT, SCERT). Defaults to SCERT.")
+    category: Optional[str] = Field(None, description="Curriculum category (e.g. NCERT, SCERT). Defaults to SCERT.")
+    syllabus: Optional[str] = Field(None, description="Curriculum syllabus (NCERT or SCERT). Defaults to SCERT.")
     admission_no: Optional[str] = Field(None, description="Student's admission number")
     admission_number: Optional[str] = Field(None, description="Admission number alias")
     edusoft_admission_number: Optional[str] = Field(None, description="EduSoft admission number alias")
@@ -128,15 +141,13 @@ class ExternalStudentRegistration(BaseModel):
                 pass
         raise ValueError("dob must be in YYYY-MM-DD format (e.g. 2014-05-13)")
 
-    @field_validator("category", mode="before")
+    @field_validator("category", "syllabus", mode="before")
     @classmethod
-    def validate_category(cls, v: Optional[str]) -> str:
-        if not v:
-            return "SCERT"
-        v_upper = str(v).strip().upper()
-        if v_upper not in ["NCERT", "SCERT"]:
-            return "SCERT"
-        return v_upper
+    def validate_category(cls, v: Optional[str]) -> Optional[str]:
+        return normalize_syllabus_category(v, default=None)
+
+    def get_resolved_category(self) -> str:
+        return normalize_syllabus_category(self.syllabus or self.category, default="SCERT") or "SCERT"
 
 
 class ExternalStudentUpdate(BaseModel):
@@ -165,6 +176,7 @@ class ExternalStudentUpdate(BaseModel):
     parent_phone: Optional[str] = Field(None, description="Parent phone alias")
     parent_mobile: Optional[str] = Field(None, description="Parent mobile alias")
     category: Optional[str] = Field(None, description="Curriculum category (SCERT/NCERT)")
+    syllabus: Optional[str] = Field(None, description="Curriculum syllabus (SCERT/NCERT)")
     admission_no: Optional[str] = Field(None, description="Updated student admission number")
     admission_number: Optional[str] = Field(None, description="Admission number alias")
     edusoft_admission_number: Optional[str] = Field(None, description="EduSoft admission number alias")
@@ -378,6 +390,7 @@ async def external_register_student(
 
     calculated_age = calculate_age_from_dob(payload.dob)
     resolved_admission_no = payload.get_resolved_admission_no()
+    resolved_category = payload.get_resolved_category()
     if not resolved_admission_no:
         extra_keys = list((getattr(payload, "model_extra", None) or {}).keys())
         print(f"[REGISTRATION WARN] admission_no not provided for student '{payload.name}'. extra_keys={extra_keys}")
@@ -396,7 +409,8 @@ async def external_register_student(
             "guardian_name": payload.guardian_name,
             "guardian_phone": resolved_g_phone,
             "parent_mobile": resolved_g_phone,
-            "category": payload.category,
+            "category": resolved_category,
+            "syllabus": resolved_category,
             "age": calculated_age,
             "school_id": school_id,
             "school_name": school_name,
@@ -484,7 +498,9 @@ async def external_register_student(
             "school_link": payload.link,
             "guardian_phone": resolved_g_phone,
             "student_phone": resolved_st_phone or existing_student.get("student_phone"),
-            "admission_no": resolved_admission_no or existing_student.get("admission_no")
+            "admission_no": resolved_admission_no or existing_student.get("admission_no"),
+            "category": resolved_category,
+            "syllabus": resolved_category
         }
 
     # ── 3. Fetch default subscription plan ────────────────────────────────
@@ -527,7 +543,8 @@ async def external_register_student(
         "usage_buckets": initial_buckets,
         "is_user": False,
         "is_new_user": True,
-        "category": payload.category,
+        "category": resolved_category,
+        "syllabus": resolved_category,
         "admission_no": resolved_admission_no
     }
 
@@ -573,7 +590,8 @@ async def external_register_student(
             "student_phone": resolved_st_phone,
             "username": auto_username,
             "password": auto_password,
-            "category": payload.category,
+            "category": resolved_category,
+            "syllabus": resolved_category,
             "school_link": payload.link,
             "admission_no": resolved_admission_no
         }
@@ -636,7 +654,9 @@ async def external_register_student(
         "student_class": payload.student_class,
         "guardian_phone": resolved_g_phone,
         "student_phone": resolved_st_phone,
-        "admission_no": resolved_admission_no
+        "admission_no": resolved_admission_no,
+        "category": resolved_category,
+        "syllabus": resolved_category
     }
 
 
@@ -698,8 +718,11 @@ async def external_update_student(
             update_fields["age"] = age
     if payload.guardian_name:
         update_fields["guardian_name"] = payload.guardian_name
-    if payload.category:
-        update_fields["category"] = payload.category
+    if payload.syllabus or payload.category:
+        resolved_cat = normalize_syllabus_category(payload.syllabus or payload.category, default=None)
+        if resolved_cat:
+            update_fields["category"] = resolved_cat
+            update_fields["syllabus"] = resolved_cat
 
     resolved_g_phone = payload.get_resolved_guardian_phone()
     if resolved_g_phone:

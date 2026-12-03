@@ -216,6 +216,7 @@ async def generate_syllabus_with_ai(db, student_class: str, subject: str, board:
     Each item in the list represents ONE FULL DAY'S TUITION CLASS. 
     There should be as many sessions as necessary to cover all the material. 
     Each class session should take roughly 45 minutes to complete.
+    Write all topic titles and descriptions in clear Indian English aligned with Indian school terminology.
     
     OUTPUT FORMAT (JSON strictly):
     {{

@@ -418,7 +418,6 @@
                 <thead>
                     <tr>
                         <th>Title</th>
-                        <th>Message Preview</th>
                         <th>Audience Target</th>
                         <th>Recipients</th>
                         <th>Sent By</th>
@@ -632,11 +631,8 @@
                         <div class="rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px; height:32px; background: rgba(196, 78, 204, 0.12); color:#603CD8; flex-shrink:0;">
                             <i class="fa fa-bullhorn" style="font-size:0.85rem;"></i>
                         </div>
-                        <strong class="text-dark" title="${safeTitle}">${log.title || 'Untitled'}</strong>
+                        <strong class="text-dark text-truncate d-inline-block" style="max-width: 240px;">${log.title || 'Untitled'}</strong>
                     </div>
-                </td>
-                <td>
-                    <span class="msg-preview" title="${safeMsg}">${msgSnippet}</span>
                 </td>
                 <td>${targetBadge}</td>
                 <td>

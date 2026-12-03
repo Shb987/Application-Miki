@@ -450,8 +450,23 @@ async def tuition_session_chat(
         raise HTTPException(status_code=400, detail="Invalid IDs")
 
     session = await db.tuition_sessions.find_one({"_id": session_oid})
-    if not session or session.get("status") != "active":
+    if not session:
+        raise HTTPException(status_code=404, detail="Tuition session not found.")
+
+    session_status = session.get("status")
+    if session_status in ("completed", "absent"):
         raise HTTPException(status_code=400, detail="Session is not active.")
+
+    if session_status != "active":
+        now_utc = datetime.now(timezone.utc)
+        activation_fields = {
+            "status": "active",
+            "attendance": session.get("attendance") or "present",
+            "session_state": session.get("session_state") or "RECAP",
+            "started_at": session.get("started_at") or now_utc,
+        }
+        await db.tuition_sessions.update_one({"_id": session_oid}, {"$set": activation_fields})
+        session.update(activation_fields)
 
     state = session.get("session_state", "RECAP")
     topic = session.get("topic", {})
@@ -468,17 +483,54 @@ async def tuition_session_chat(
     user_message = (payload.message or "").strip()
     if payload.audio_base64 and not user_message:
         try:
-            raw_audio = base64.b64decode(payload.audio_base64.split(",")[-1])
-            wav_io = io.BytesIO(raw_audio)
-            wav_io.name = "student_speech.wav"
+            audio_b64 = payload.audio_base64.strip()
+            mime_hint = ""
+            if "," in audio_b64 and audio_b64.startswith("data:"):
+                header, audio_b64 = audio_b64.split(",", 1)
+                mime_hint = header.lower()
+
+            raw_audio = base64.b64decode(audio_b64)
+            if raw_audio.startswith(b"RIFF"):
+                ext = "wav"
+            elif len(raw_audio) >= 8 and raw_audio[4:8] == b"ftyp":
+                ext = "m4a"
+            elif raw_audio.startswith(b"ID3") or (len(raw_audio) >= 2 and raw_audio[0] == 0xFF and (raw_audio[1] & 0xE0) == 0xE0):
+                ext = "mp3"
+            elif raw_audio.startswith(b"OggS"):
+                ext = "ogg"
+            elif raw_audio.startswith(b"\x1a\x45\xdf\xa3"):
+                ext = "webm"
+            elif raw_audio.startswith(b"fLaC"):
+                ext = "flac"
+            elif "m4a" in mime_hint or "mp4" in mime_hint or "aac" in mime_hint:
+                ext = "m4a"
+            elif "webm" in mime_hint:
+                ext = "webm"
+            elif "ogg" in mime_hint:
+                ext = "ogg"
+            elif "mpeg" in mime_hint or "mp3" in mime_hint:
+                ext = "mp3"
+            else:
+                import wave
+                pcm_buf = io.BytesIO()
+                with wave.open(pcm_buf, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(24000)
+                    wf.writeframes(raw_audio)
+                raw_audio = pcm_buf.getvalue()
+                ext = "wav"
+
+            audio_io = io.BytesIO(raw_audio)
+            audio_io.name = f"student_speech.{ext}"
             transcription = await client.audio.transcriptions.create(
                 model="whisper-1",
-                file=wav_io
+                file=audio_io
             )
             user_message = transcription.text.strip()
         except Exception as e:
             logger.warning(f"[Tuition-STT] Error transcribing student speech: {e}")
-            user_message = payload.message or ""
+            user_message = (payload.message or "").strip()
 
     if not user_message:
         raise HTTPException(status_code=400, detail="Message or audio input is required.")

@@ -35,6 +35,70 @@
       color: rgba(255, 255, 255, 0.92) !important;
     }
 
+    .sidebar-wrapper.close_icon .logo-wrapper {
+      display: none !important;
+    }
+
+    .page-wrapper.compact-wrapper .page-body-wrapper div.sidebar-wrapper.close_icon .logo-icon-wrapper,
+    .sidebar-wrapper.close_icon .logo-icon-wrapper {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      height: 68px !important;
+      padding: 14px 0 !important;
+      margin: 0 !important;
+      text-align: center !important;
+      position: static !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+
+    .page-wrapper.compact-wrapper .page-body-wrapper div.sidebar-wrapper.close_icon .logo-icon-wrapper > a,
+    .sidebar-wrapper.close_icon .logo-icon-wrapper > a {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      transform: none !important;
+      float: none !important;
+    }
+
+    .sidebar-wrapper.close_icon .sidebar-main .sidebar-links .sidebar-list {
+      padding: 3px 0 !important;
+      display: flex !important;
+      justify-content: center !important;
+    }
+
+    .sidebar-wrapper.close_icon .sidebar-main .sidebar-links .sidebar-list > a {
+      padding: 0 !important;
+      margin: 2px auto !important;
+      width: 46px !important;
+      height: 44px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 12px !important;
+    }
+
+    .sidebar-wrapper.close_icon .sidebar-main .sidebar-links .sidebar-list > a svg {
+      margin: 0 !important;
+      width: 20px !important;
+      height: 20px !important;
+      flex-shrink: 0 !important;
+    }
+
+    .sidebar-wrapper.close_icon .sidebar-main .sidebar-links .sidebar-list > a span,
+    .sidebar-wrapper.close_icon .sidebar-main .sidebar-links .sidebar-list .according-menu {
+      display: none !important;
+    }
+
+    .sidebar-wrapper.close_icon .simplebar-mask {
+      top: 8px !important;
+    }
+
     .sidebar-wrapper:not(.close_icon) .logo-icon-wrapper {
       display: none !important;
     }
@@ -330,7 +394,7 @@ body.dark-only ul.sidebar-submenu li:only-child::after,
     <path d="M0,0 L265,0 L265,25 C200,40 145,15 80,55 C50,75 20,85 0,90 Z" fill="rgba(255,255,255,0.14)"></path>
     <path d="M0,0 L265,0 L265,15 C190,25 120,5 65,35 C35,55 15,65 0,70 Z" fill="rgba(255,255,255,0.09)"></path>
   </svg>
-  <div class="logo-wrapper" style="height: auto !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding: 20px 22px 10px 22px !important; display: flex !important; align-items: center !important; justify-content: space-between !important;">
+  <div class="logo-wrapper" style="height: auto !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding: 20px 22px 10px 22px !important; align-items: center !important; justify-content: space-between !important;">
     <a href="/admin-panel/user-management-page" style="text-decoration: none; display: inline-flex; align-items: center; gap: 10px; line-height: 1;">
       <div
         style="background: white; width: 34px; height: 34px; padding: 5px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
@@ -346,11 +410,11 @@ body.dark-only ul.sidebar-submenu li:only-child::after,
   </div>
 
   <div class="logo-icon-wrapper toggle-sidebar" style="cursor: pointer;" title="Expand Sidebar">
-    <a href="javascript:void(0)">
+    <a href="javascript:void(0)" style="display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; margin: 0 !important; padding: 0 !important;">
       <div
-        style="background: white; padding: 4px 6px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.15); margin: 0 auto;">
+        style="background: white; width: 34px; height: 34px; padding: 5px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.15); margin: 0 !important;">
         <img class="img-fluid" src="/assets/images/logo/miki_logo.png" alt="Miki Logo"
-          style="height: 24px; object-fit: contain;">
+          style="height: 24px; width: 24px; object-fit: contain; display: block;">
       </div>
     </a>
   </div>

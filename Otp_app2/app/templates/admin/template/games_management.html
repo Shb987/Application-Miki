@@ -528,11 +528,6 @@
                             <textarea id="sq-main-words" class="form-control premium-form-control" rows="2"
                                 style="text-transform:uppercase; font-weight: 600;"></textarea>
                         </div>
-                        <div class="mb-3">
-                            <label class="premium-form-label">Bonus Words (optional)</label>
-                            <textarea id="sq-bonus-words" class="form-control premium-form-control" rows="2"
-                                style="text-transform:uppercase; font-weight: 600;"></textarea>
-                        </div>
                     </div>
                     <div class="col-xl-7 col-lg-6 d-flex flex-column justify-content-center align-items-center">
                         <label class="premium-form-label d-block text-center mb-4">4x4 Grid Board *</label>
@@ -1044,7 +1039,7 @@
             const itemNumber = startIndex + i + 1;
 
             html += `<tr><td class="text-center"><strong>${itemNumber}</strong></td><td class="text-center"><strong>${lv.level}</strong></td><td class="text-center"><span class="range-badge">${lv.class_range}</span></td><td>${escapeHtml(lv.hint || "—")}</td>
-            <td><small>Main: ${lv.main_words ? lv.main_words.length : 0}, Bonus: ${lv.bonus_words ? lv.bonus_words.length : 0}</small></td>
+            <td><small>${lv.main_words ? lv.main_words.length : 0} Words</small></td>
             <td class="text-center" style="white-space: nowrap;">
                 <div class="d-inline-flex align-items-center justify-content-center gap-1.5">
                     <button class="btn btn-action-icon btn-action-icon-edit" onclick='editSquares("${lv.id}")' title="Edit Level">
@@ -1111,7 +1106,6 @@
         document.getElementById("sq-range").value = rg || "";
         document.getElementById("sq-hint").value = hint || "";
         document.getElementById("sq-main-words").value = Array.isArray(mw) ? mw.join(", ") : (mw || "");
-        document.getElementById("sq-bonus-words").value = Array.isArray(bw) ? bw.join(", ") : (bw || "");
 
         const cells = document.querySelectorAll(".sq-grid-cell");
         const flatGrid = (Array.isArray(grid) ? grid : []).flat();
@@ -1143,17 +1137,15 @@
         for (let i = 0; i < 16; i += 4) grid.push(cells.slice(i, i + 4));
 
         const rawMain = document.getElementById("sq-main-words").value;
-        const rawBonus = document.getElementById("sq-bonus-words").value;
 
         const mainWords = rawMain.split(/[\s,]+/).map(w => w.trim().toUpperCase()).filter(v => v);
-        const bonusWords = rawBonus.split(/[\s,]+/).map(w => w.trim().toUpperCase()).filter(v => v);
 
         const body = {
             level: parseInt(document.getElementById("sq-level").value),
             class_range: document.getElementById("sq-range").value,
             hint: document.getElementById("sq-hint").value.trim(),
             main_words: mainWords,
-            bonus_words: bonusWords,
+            bonus_words: [],
             grid: grid
         };
 

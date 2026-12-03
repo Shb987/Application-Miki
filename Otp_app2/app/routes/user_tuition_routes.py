@@ -21,7 +21,7 @@ import re
 import io
 import base64
 import logging
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, RateLimitError, AuthenticationError, APIError
 from app.utils.usage_guard import check_and_use_quota, has_premium_access
 
 logger = logging.getLogger(__name__)
@@ -528,6 +528,18 @@ async def tuition_session_chat(
                 file=audio_io
             )
             user_message = transcription.text.strip()
+        except RateLimitError as e:
+            logger.error(f"[Tuition-STT] OpenAI RateLimit/Quota error: {e}")
+            err_str = str(e)
+            if "credit_balance_exhausted" in err_str or "insufficient_quota" in err_str:
+                raise HTTPException(
+                    status_code=503,
+                    detail="AI Tutor voice service is temporarily unavailable due to exhausted API credits. Please try again later."
+                )
+            raise HTTPException(
+                status_code=429,
+                detail="AI Tutor voice service is busy right now. Please wait a moment and try again."
+            )
         except Exception as e:
             logger.warning(f"[Tuition-STT] Error transcribing student speech: {e}")
             user_message = (payload.message or "").strip()
@@ -602,11 +614,36 @@ async def tuition_session_chat(
     messages.append({"role": "user", "content": user_message})
 
     # Call AI
-    response = await client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=messages,
-        temperature=0.5
-    )
+    try:
+        response = await client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=messages,
+            temperature=0.5
+        )
+    except RateLimitError as e:
+        logger.error(f"[Tuition-Chat] OpenAI RateLimit/Quota error: {e}")
+        err_str = str(e)
+        if "credit_balance_exhausted" in err_str or "insufficient_quota" in err_str:
+            raise HTTPException(
+                status_code=503,
+                detail="AI Tutor service is temporarily unavailable due to exhausted API credits. Please try again later."
+            )
+        raise HTTPException(
+            status_code=429,
+            detail="AI Tutor is receiving too many requests right now. Please wait a moment and try again."
+        )
+    except AuthenticationError as e:
+        logger.error(f"[Tuition-Chat] OpenAI Authentication error: {e}")
+        raise HTTPException(
+            status_code=503,
+            detail="AI Tutor service configuration error. Please contact support."
+        )
+    except APIError as e:
+        logger.error(f"[Tuition-Chat] OpenAI API error: {e}")
+        raise HTTPException(
+            status_code=502,
+            detail="AI Tutor service is temporarily unavailable. Please try again."
+        )
     
     ai_reply = response.choices[0].message.content
     

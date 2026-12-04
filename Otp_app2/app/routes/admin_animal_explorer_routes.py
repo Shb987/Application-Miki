@@ -818,7 +818,7 @@ Return ONLY the raw JSON object."""
             client = get_async_openai_client()
             resp = await asyncio.wait_for(
                 client.chat.completions.create(
-                    model="gpt-3.5-turbo",
+                    model="gpt-4o-mini",
                     messages=[
                         {"role": "system", "content": "You are a master zoologist, wildlife biologist, and animal taxonomy expert."},
                         {"role": "user", "content": prompt}
@@ -826,7 +826,7 @@ Return ONLY the raw JSON object."""
                     temperature=0.7,
                     response_format={"type": "json_object"}
                 ),
-                timeout=10.0
+                timeout=30.0
             )
             content = resp.choices[0].message.content
             ai_json = json.loads(content)

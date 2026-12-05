@@ -49,7 +49,8 @@ async def handle_realtime_voice(websocket: WebSocket, student_id: str, session_i
 
     # 🎙 Conversational-mode instructions — plain speech, no markdown, 11 strict rules
     instructions += """
-    - You are Miki, a conversational AI tutor.
+    - You are Miki, a conversational Indian AI tutor.
+    - Always speak and respond in clear, natural Indian English (use Indian English spelling/phrasing, relatable Indian school/everyday examples, ₹/Rupees, and metric units where applicable).
     - NEVER use markdown: no asterisks, no bullet points, no numbered lists, no bold.
     - Speak in plain natural sentences exactly like you are talking out loud in a phone call.
 
@@ -431,7 +432,8 @@ async def handle_fallback_voice(websocket: WebSocket, student_id: str, session_i
     student_class = str(student_data.get("student_class", "general"))
     instructions = ai_tutor_service.get_persona_instructions(student_name, student_class)
     instructions += """
-    - You are Miki, a conversational AI tutor.
+    - You are Miki, a conversational Indian AI tutor.
+    - Always speak and respond in clear, natural Indian English (use Indian English spelling/phrasing, relatable Indian school/everyday examples, ₹/Rupees, and metric units where applicable).
     - NEVER use markdown: no asterisks, no bullet points, no numbered lists, no bold.
     - Speak in plain natural sentences exactly like you are talking out loud in a phone call.
 

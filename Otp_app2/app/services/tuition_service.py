@@ -180,7 +180,10 @@ async def generate_syllabus_with_ai(db, student_class: str, subject: str, board:
         norm_board = raw_board
 
     # 1. Fetch Chapters with board filter
-    chapter_query = {"standard": str(student_class), "subject": subject}
+    clean_class = str(student_class).strip()
+    clean_subject = str(subject).strip()
+    subject_regex = {"$regex": f"^{re.escape(clean_subject)}$", "$options": "i"}
+    chapter_query = {"standard": clean_class, "subject": subject_regex}
     if norm_board.lower() in ["state", "scert"]:
         chapter_query["board"] = {"$regex": "^(State|SCERT|Kerala)$", "$options": "i"}
     elif norm_board.lower() in ["cbse", "ncert"]:
@@ -193,16 +196,16 @@ async def generate_syllabus_with_ai(db, student_class: str, subject: str, board:
     
     # If not found with specific board regex, try general standard + subject
     if not chapters:
-        chapters = await db.textbook_chapters.find({"standard": str(student_class), "subject": subject}).to_list(length=None)
+        chapters = await db.textbook_chapters.find({"standard": clean_class, "subject": subject_regex}).to_list(length=None)
 
     if not chapters:
-        raise ValueError(f"No textbook chapters found for Class {student_class} {subject} ({norm_board} Board)")
+        raise ValueError(f"No textbook chapters found for Class {clean_class} {clean_subject} ({norm_board} Board)")
 
     # Prepare summary for prompt
     chapter_summary = ""
     for ch in chapters:
         chapter_summary += f"- Chapter: {ch.get('chapter_title', 'Unknown')}\n"
-        content_preview = ch.get('content', '')[:300].replace('\n', ' ')
+        content_preview = (ch.get('content') or '')[:300].replace('\n', ' ')
         chapter_summary += f"  Preview: {content_preview}...\n"
 
     # 2. Call OpenAI

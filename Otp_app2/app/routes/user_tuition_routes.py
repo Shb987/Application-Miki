@@ -56,7 +56,34 @@ async def admin_generate_syllabus(
     try:
         result = await generate_syllabus_with_ai(db, student_class, subject, board)
         return {"status_code": 200, "message": "Syllabus generated successfully", "data": serialize_mongo(result)}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except RateLimitError as e:
+        logger.error(f"[Admin-Syllabus] OpenAI RateLimit/Quota error: {e}")
+        err_str = str(e)
+        if "credit_balance_exhausted" in err_str or "insufficient_quota" in err_str:
+            raise HTTPException(
+                status_code=503,
+                detail="AI Syllabus generation is unavailable because OpenAI API credits are exhausted. Please top up billing or update OPENAI_API_KEY."
+            )
+        raise HTTPException(
+            status_code=429,
+            detail="OpenAI rate limit reached. Please wait a moment and try again."
+        )
+    except AuthenticationError as e:
+        logger.error(f"[Admin-Syllabus] OpenAI Authentication error: {e}")
+        raise HTTPException(
+            status_code=503,
+            detail="AI Syllabus generation failed due to an invalid OpenAI API key."
+        )
+    except APIError as e:
+        logger.error(f"[Admin-Syllabus] OpenAI API error: {e}")
+        raise HTTPException(
+            status_code=502,
+            detail="OpenAI service error while generating syllabus. Please try again."
+        )
     except Exception as e:
+        logger.exception(f"[Admin-Syllabus] Unexpected error generating syllabus: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/admin/tuition/syllabuses")

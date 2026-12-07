@@ -48,8 +48,9 @@ async def handle_realtime_voice(websocket: WebSocket, student_id: str, session_i
     instructions = ai_tutor_service.get_persona_instructions(student_name, student_class)
 
     # 🎙 Conversational-mode instructions — plain speech, no markdown, 11 strict rules
-    instructions += """
+    instructions += f"""
     - You are Miki, a conversational Indian AI tutor.
+    - Current Year: {datetime.now().year}. For any question about current affairs, news, recent events, current-year results, or current officeholders (such as the current Prime Minister, President, Chief Ministers, or Ministers), ALWAYS call `web_search` with the current year and NEVER answer from outdated memory with a previous officeholder.
     - Always speak and respond in clear, natural Indian English (use Indian English spelling/phrasing, relatable Indian school/everyday examples, ₹/Rupees, and metric units where applicable).
     - NEVER use markdown: no asterisks, no bullet points, no numbered lists, no bold.
     - Speak in plain natural sentences exactly like you are talking out loud in a phone call.
@@ -431,8 +432,9 @@ async def handle_fallback_voice(websocket: WebSocket, student_id: str, session_i
     student_name = student_data.get("student_name", "Student")
     student_class = str(student_data.get("student_class", "general"))
     instructions = ai_tutor_service.get_persona_instructions(student_name, student_class)
-    instructions += """
+    instructions += f"""
     - You are Miki, a conversational Indian AI tutor.
+    - Current Year: {datetime.now().year}. For any question about current affairs, news, recent events, current-year results, or current officeholders (such as the current Prime Minister, President, Chief Ministers, or Ministers), ALWAYS call `web_search` with the current year and NEVER answer from outdated memory with a previous officeholder.
     - Always speak and respond in clear, natural Indian English (use Indian English spelling/phrasing, relatable Indian school/everyday examples, ₹/Rupees, and metric units where applicable).
     - NEVER use markdown: no asterisks, no bullet points, no numbered lists, no bold.
     - Speak in plain natural sentences exactly like you are talking out loud in a phone call.
@@ -523,16 +525,81 @@ async def handle_fallback_voice(websocket: WebSocket, student_id: str, session_i
             print(f"👤 User (Speech/Text): {user_text}", flush=True)
             await save_chat_event(student_id, session_id, "user", user_text)
 
-            # Generate AI text response
+            # Generate AI text response (with live web_search & textbook_search tools for current affairs)
+            fallback_tools = [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "web_search",
+                        "description": "Search live web and news for current affairs, current-year facts, and current officeholders (e.g., current Prime Minister, President, Chief Ministers, recent events).",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "query": {"type": "string", "description": "The search query."}
+                            },
+                            "required": ["query"]
+                        }
+                    }
+                },
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "textbook_search",
+                        "description": "Search for academic information in the student's textbooks.",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "query": {"type": "string", "description": "The concept or topic to search for."}
+                            },
+                            "required": ["query"]
+                        }
+                    }
+                }
+            ]
+
+            chat_messages = [
+                {"role": "system", "content": instructions},
+                {"role": "user", "content": user_text}
+            ]
+
             response = await client.chat.completions.create(
                 model="gpt-4o",
-                messages=[
-                    {"role": "system", "content": instructions},
-                    {"role": "user", "content": user_text}
-                ],
+                messages=chat_messages,
+                tools=fallback_tools,
+                tool_choice="auto",
                 max_tokens=300
             )
-            ai_text = response.choices[0].message.content.strip()
+
+            msg = response.choices[0].message
+            if getattr(msg, "tool_calls", None):
+                chat_messages.append(msg)
+                for tc in msg.tool_calls:
+                    fn_name = tc.function.name
+                    try:
+                        fn_args = json.loads(tc.function.arguments or "{}")
+                    except Exception:
+                        fn_args = {}
+                    query_str = fn_args.get("query", user_text)
+                    print(f"🛠 Fallback Tool Call: {fn_name}({query_str})", flush=True)
+                    if fn_name == "web_search":
+                        tool_result = await ai_tutor_service.search_web(query_str)
+                    elif fn_name == "textbook_search":
+                        tool_result = await ai_tutor_service.get_relevant_context(student_class, query_str)
+                    else:
+                        tool_result = ""
+                    chat_messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc.id,
+                        "content": tool_result or "No information found."
+                    })
+
+                response = await client.chat.completions.create(
+                    model="gpt-4o",
+                    messages=chat_messages,
+                    max_tokens=300
+                )
+
+            ai_text = (response.choices[0].message.content or "").strip()
             print(f"🤖 Miki: {ai_text}", flush=True)
 
             # Send text response back to Flutter / Client UI

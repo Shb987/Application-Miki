@@ -193,7 +193,7 @@
     .btn-gradient-send {
         background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%);
         color: #ffffff !important;
-        border: none;
+        border: none !important;
         border-radius: 12px;
         font-weight: 700;
         padding: 12px 28px;
@@ -202,10 +202,15 @@
         transition: all 0.2s ease;
     }
 
-    .btn-gradient-send:hover {
+    .btn-gradient-send:hover,
+    .btn-gradient-send:focus,
+    .btn-gradient-send:active {
+        background: #603CD8 !important;
+        background-image: none !important;
         transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(196, 78, 204, 0.4);
+        box-shadow: 0 6px 20px rgba(96, 60, 216, 0.4);
         color: #ffffff !important;
+        border: none !important;
     }
 
     .btn-reset-custom {

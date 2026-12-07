@@ -19,9 +19,11 @@ from bson import ObjectId
 import os
 import re
 import io
+import json
 import base64
 import logging
 from openai import AsyncOpenAI, RateLimitError, AuthenticationError, APIError
+from app.services.ai_tutor_service import ai_tutor_service
 from app.utils.usage_guard import check_and_use_quota, has_premium_access
 
 logger = logging.getLogger(__name__)
@@ -615,8 +617,12 @@ async def tuition_session_chat(
     elif elapsed_mins >= 40:
         time_instruction = "NOTE: You are approaching the 45-minute lesson target. Start winding up the current phase and move towards the SUMMARY phase soon to keep the schedule."
 
+    current_date_str = now.strftime('%A, %d %B %Y')
+    current_year = now.year
+
     prompt = f"""
     You are 'Miki', an expert Indian Digital Institute Tutor leading a live, structured class.
+    Current System Date: {current_date_str} (Current Year: {current_year}).
     
     CURRENT PHASE: {state}
     TOPIC TODAY: {title}
@@ -625,6 +631,9 @@ async def tuition_session_chat(
     
     LANGUAGE & STYLE (STRICT):
     Always respond in clear, natural Indian English (use Indian English spelling like colour, favour, maths, revise, practise, and relatable Indian school/everyday examples, ₹/Rupees, and metric units where applicable). Keep sentences warm, encouraging, and easy to follow when spoken aloud.
+
+    CURRENT YEAR & REAL-TIME FACTS:
+    For any fact involving current affairs, recent events, or current officeholders (such as the current Prime Minister, President, Chief Ministers, or Ministers), treat it as strictly time-sensitive to {current_year}. ALWAYS call `web_search` with the current year {current_year} to verify and NEVER answer with a previous officeholder from outdated memory.
     
     CRITICAL RULE FOR DISCIPLINE: 
     If the student asks a random off-topic question, firmly but politely redirect them back to the current phase of the lesson. Do not satisfy off-topic tangents during Class Mode.
@@ -643,13 +652,53 @@ async def tuition_session_chat(
     # Append new user message
     messages.append({"role": "user", "content": user_message})
 
+    tuition_tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "web_search",
+                "description": "Search live web and news for current-year facts, current affairs, or current officeholders (e.g., current Prime Minister, President, Chief Ministers).",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string", "description": "The search query."}
+                    },
+                    "required": ["query"]
+                }
+            }
+        }
+    ]
+
     # Call AI
     try:
         response = await client.chat.completions.create(
             model="gpt-4o-mini",
             messages=messages,
+            tools=tuition_tools,
+            tool_choice="auto",
             temperature=0.5
         )
+        msg = response.choices[0].message
+        if getattr(msg, "tool_calls", None):
+            messages.append(msg)
+            for tc in msg.tool_calls:
+                if tc.function.name == "web_search":
+                    try:
+                        fn_args = json.loads(tc.function.arguments or "{}")
+                    except Exception:
+                        fn_args = {}
+                    query_str = fn_args.get("query", user_message)
+                    tool_result = await ai_tutor_service.search_web(query_str)
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc.id,
+                        "content": tool_result or "No information found."
+                    })
+            response = await client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=messages,
+                temperature=0.5
+            )
     except RateLimitError as e:
         logger.error(f"[Tuition-Chat] OpenAI RateLimit/Quota error: {e}")
         err_str = str(e)

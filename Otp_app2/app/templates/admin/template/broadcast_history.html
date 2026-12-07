@@ -127,17 +127,22 @@
     .btn-gradient-primary {
         background: linear-gradient(135deg, #C44ECC, #603CD8);
         color: #ffffff !important;
-        border: none;
+        border: none !important;
         border-radius: 10px;
         font-weight: 600;
         padding: 8px 18px;
-        transition: opacity 0.2s ease, transform 0.2s ease;
+        transition: all 0.2s ease;
     }
 
-    .btn-gradient-primary:hover {
-        opacity: 0.92;
+    .btn-gradient-primary:hover,
+    .btn-gradient-primary:focus,
+    .btn-gradient-primary:active {
+        background: #603CD8 !important;
+        background-image: none !important;
         transform: translateY(-1px);
-        color: #ffffff;
+        box-shadow: 0 6px 18px rgba(96, 60, 216, 0.35);
+        color: #ffffff !important;
+        border: none !important;
     }
 
     /* Dark Mode Support */

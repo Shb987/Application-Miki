@@ -41,8 +41,14 @@ async def sync_student_update_to_edusoft(
             return False
 
         # Determine target EduSoft update URL
+        from urllib.parse import urlparse
+
         sync_url = (settings.EDUSOFT_SYNC_URL or "").strip()
-        if not sync_url:
+        if sync_url:
+            parsed = urlparse(sync_url)
+            if parsed.scheme and parsed.netloc and parsed.path in ("", "/"):
+                sync_url = f"{parsed.scheme}://{parsed.netloc}/api/miki/update-student"
+        else:
             school_link = (
                 (cred.get("school_link") if cred else None)
                 or student.get("school_link")
@@ -52,7 +58,11 @@ async def sync_student_update_to_edusoft(
             if not school_link:
                 logger.info(f"[EduSoft Sync] Skipped for student {sid_str}: no EDUSOFT_SYNC_URL or school_link.")
                 return False
-            sync_url = school_link.rstrip("/") + "/api/miki/update-student"
+            parsed = urlparse(school_link)
+            if parsed.scheme and parsed.netloc:
+                sync_url = f"{parsed.scheme}://{parsed.netloc}/api/miki/update-student"
+            else:
+                sync_url = school_link.rstrip("/") + "/api/miki/update-student"
 
         # Keep local edusoft_credentials metadata in sync as well
         if cred and updated_fields:

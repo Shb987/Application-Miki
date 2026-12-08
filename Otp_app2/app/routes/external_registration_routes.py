@@ -155,9 +155,16 @@ class ExternalStudentUpdate(BaseModel):
 
     student_id: Optional[str] = Field(None, description="Miki Student ObjectId (if available)")
     name: Optional[str] = Field(None, description="Student's full name")
+    student_name: Optional[str] = Field(None, description="Student's full name alias")
+    full_name: Optional[str] = Field(None, description="Student's full name alias")
+    email: Optional[str] = Field(None, description="Updated student email")
+    student_email: Optional[str] = Field(None, description="Student email alias")
+    gender: Optional[str] = Field(None, description="Updated student gender")
+    roll_no: Optional[str] = Field(None, description="Updated roll number")
+    roll_number: Optional[str] = Field(None, description="Roll number alias")
     dob: Optional[str] = Field(None, description="Student DOB YYYY-MM-DD")
     link: Optional[str] = Field(None, description="School identifier link")
-    student_class: str = Field(..., description="Updated class / grade (e.g. '6', '10')")
+    student_class: Optional[str] = Field(None, description="Updated class / grade (e.g. '6', '10')")
     division: Optional[str] = Field(None, description="Division / Section")
     address: Optional[str] = Field(None, description="Updated address")
     guardian_name: Optional[str] = Field(None, description="Guardian name")
@@ -698,10 +705,31 @@ async def external_update_student(
                 "school_id": str(school["_id"])
             })
 
+    resolved_admission_no = payload.get_resolved_admission_no()
+    if not student and resolved_admission_no:
+        student = await db.students.find_one({"admission_no": resolved_admission_no})
+
     if not student:
         raise HTTPException(status_code=404, detail="Student not found for updating")
 
     update_fields = {"updated_at": datetime.now(timezone.utc)}
+    resolved_name = None
+    for name_cand in [payload.student_name, payload.name, payload.full_name]:
+        if name_cand and str(name_cand).strip():
+            resolved_name = str(name_cand).strip()
+            break
+    if resolved_name:
+        update_fields["student_name"] = resolved_name
+    if payload.email or payload.student_email:
+        resolved_email = (payload.email or payload.student_email).strip()
+        if resolved_email:
+            update_fields["email"] = resolved_email
+    if payload.gender and str(payload.gender).strip():
+        update_fields["gender"] = str(payload.gender).strip()
+    if payload.roll_no or payload.roll_number:
+        resolved_roll = str(payload.roll_no or payload.roll_number).strip()
+        if resolved_roll:
+            update_fields["roll_no"] = resolved_roll
     if payload.student_class:
         raw_cls = str(payload.student_class).strip()
         clean_cls = re.sub(r'^(class|std|grade)\s*', '', raw_cls, flags=re.I).strip()
@@ -752,6 +780,22 @@ async def external_update_student(
     if resolved_admission_no:
         await sync_edusoft_admission_no(db, student["_id"], resolved_admission_no)
 
+    cred_sync = {}
+    if resolved_name:
+        cred_sync["student_name"] = resolved_name
+    if "student_class" in update_fields:
+        cred_sync["student_class"] = update_fields["student_class"]
+    if "division" in update_fields:
+        cred_sync["division"] = update_fields["division"]
+    if cred_sync:
+        cred_sync["updated_at"] = datetime.now(timezone.utc)
+        await db.edusoft_credentials.update_many(
+            {"student_id": {"$in": [str(student["_id"]), student["_id"]]}},
+            {"$set": cred_sync}
+        )
+
+    latest_name = resolved_name or student.get("student_name")
+
     # Update usertable if phone numbers changed
     if resolved_g_phone and resolved_g_phone != "0000000000":
         await db.usertable.update_one(
@@ -778,17 +822,23 @@ async def external_update_student(
                 },
                 "$set": {
                     "student_id": student["_id"],
-                    "student_name": student.get("student_name"),
+                    "student_name": latest_name,
                     "updated_at": datetime.now(timezone.utc)
                 }
             },
             upsert=True
         )
+    elif resolved_name:
+        await db.usertable.update_many(
+            {"student_id": student["_id"]},
+            {"$set": {"student_name": resolved_name, "updated_at": datetime.now(timezone.utc)}}
+        )
 
     return {
         "status": "success",
-        "message": f"Student '{student.get('student_name')}' updated successfully.",
+        "message": f"Student '{latest_name}' updated successfully.",
         "student_id": str(student["_id"]),
+        "student_name": latest_name,
         "student_class": update_fields.get("student_class") or student.get("student_class"),
         "guardian_phone": update_fields.get("guardian_phone") or student.get("guardian_phone"),
         "student_phone": resolved_st_phone or student.get("student_phone"),

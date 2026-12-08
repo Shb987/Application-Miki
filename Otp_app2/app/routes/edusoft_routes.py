@@ -339,6 +339,14 @@ class EduSoftUpdateStudent(BaseModel):
 
     student_id: Optional[str] = Field(None, description="The 24-char hex student ObjectId")
     username: Optional[str] = Field(None, description="EduSoft username (if student_id not provided)")
+    student_name: Optional[str] = Field(None, description="Updated student full name")
+    name: Optional[str] = Field(None, description="Student full name alias")
+    full_name: Optional[str] = Field(None, description="Student full name alias")
+    email: Optional[str] = Field(None, description="Updated student email")
+    student_email: Optional[str] = Field(None, description="Student email alias")
+    gender: Optional[str] = Field(None, description="Updated student gender")
+    roll_no: Optional[str] = Field(None, description="Updated roll number")
+    roll_number: Optional[str] = Field(None, description="Roll number alias")
     student_class: Optional[str] = Field(None, description="Updated student class (e.g. '6', '10')")
     division: Optional[str] = Field(None, description="Updated division")
     address: Optional[str] = Field(None, description="Updated address")
@@ -357,6 +365,7 @@ class EduSoftUpdateStudent(BaseModel):
     mob_no: Optional[str] = Field(None, description="Mobile number alias")
     father_phone: Optional[str] = Field(None, description="Father phone alias")
     parent_phone: Optional[str] = Field(None, description="Parent phone alias")
+    parent_mobile: Optional[str] = Field(None, description="Parent mobile alias")
     category: Optional[str] = Field(None, description="Updated curriculum category (NCERT/SCERT)")
     syllabus: Optional[str] = Field(None, description="Updated curriculum syllabus (NCERT/SCERT)")
     admission_no: Optional[str] = Field(None, description="Updated student admission number")
@@ -396,13 +405,42 @@ async def edusoft_update_student(
         except Exception:
             student = await db.students.find_one({"_id": target_student_id})
 
+    resolved_adm = extract_admission_no_from_payload(payload)
+    if not student and resolved_adm:
+        student = await db.students.find_one({"admission_no": resolved_adm})
+        if not student:
+            cred = await db.edusoft_credentials.find_one({"admission_no": resolved_adm})
+            if cred and cred.get("student_id"):
+                try:
+                    s_oid = ObjectId(str(cred["student_id"]))
+                    student = await db.students.find_one({"$or": [{"_id": str(cred["student_id"])}, {"_id": s_oid}]})
+                except Exception:
+                    student = await db.students.find_one({"_id": str(cred["student_id"])})
+
     if not student:
         raise HTTPException(
             status_code=404,
-            detail="Student not found. Please provide valid student_id or EduSoft username."
+            detail="Student not found. Please provide valid student_id, EduSoft username, or admission_no."
         )
 
     update_doc = {"updated_at": datetime.now(timezone.utc)}
+    resolved_name = None
+    for name_cand in [payload.student_name, payload.name, payload.full_name]:
+        if name_cand and str(name_cand).strip():
+            resolved_name = str(name_cand).strip()
+            break
+    if resolved_name:
+        update_doc["student_name"] = resolved_name
+    if payload.email or payload.student_email:
+        resolved_email = (payload.email or payload.student_email).strip()
+        if resolved_email:
+            update_doc["email"] = resolved_email
+    if payload.gender and str(payload.gender).strip():
+        update_doc["gender"] = str(payload.gender).strip()
+    if payload.roll_no or payload.roll_number:
+        resolved_roll = str(payload.roll_no or payload.roll_number).strip()
+        if resolved_roll:
+            update_doc["roll_no"] = resolved_roll
     if payload.student_class:
         raw_cls = str(payload.student_class).strip()
         clean_cls = re.sub(r'^(class|std|grade)\s*', '', raw_cls, flags=re.I).strip()
@@ -428,7 +466,7 @@ async def edusoft_update_student(
             update_doc["syllabus"] = resolved_cat
 
     resolved_g_phone = None
-    for g_cand in [payload.guardian_phone, payload.father_phone, payload.parent_phone]:
+    for g_cand in [payload.guardian_phone, payload.father_phone, payload.parent_phone, payload.parent_mobile]:
         if g_cand and str(g_cand).strip():
             g_digits = re.sub(r'\D', '', str(g_cand).strip())
             if len(g_digits) >= 10:
@@ -460,7 +498,6 @@ async def edusoft_update_student(
         update_doc["mobileno"] = resolved_phone
         update_doc["mobile_no"] = resolved_phone
 
-    resolved_adm = extract_admission_no_from_payload(payload)
     if resolved_adm:
         update_doc["admission_no"] = resolved_adm
 
@@ -468,9 +505,27 @@ async def edusoft_update_student(
     if resolved_adm:
         await sync_edusoft_admission_no(db, student["_id"], resolved_adm)
 
+    # Sync updated metadata to edusoft_credentials as well
+    cred_sync = {}
+    if resolved_name:
+        cred_sync["student_name"] = resolved_name
+    if "student_class" in update_doc:
+        cred_sync["student_class"] = update_doc["student_class"]
+    if "division" in update_doc:
+        cred_sync["division"] = update_doc["division"]
+    if cred_sync:
+        cred_sync["updated_at"] = datetime.now(timezone.utc)
+        await db.edusoft_credentials.update_many(
+            {"student_id": {"$in": [str(student["_id"]), student["_id"]]}},
+            {"$set": cred_sync}
+        )
+
+    latest_name = resolved_name or student.get("student_name")
+
     # Ensure school association remains resolved and preserved
     try:
         from app.routes.admin_user_management_routes import resolve_and_enrich_student_school
+        student.update(update_doc)
         await resolve_and_enrich_student_school(student, persist=True)
     except Exception:
         pass
@@ -501,17 +556,23 @@ async def edusoft_update_student(
                 },
                 "$set": {
                     "student_id": student["_id"],
-                    "student_name": student.get("student_name"),
+                    "student_name": latest_name,
                     "updated_at": datetime.now(timezone.utc)
                 }
             },
             upsert=True
         )
+    elif resolved_name:
+        await db.usertable.update_many(
+            {"student_id": student["_id"]},
+            {"$set": {"student_name": resolved_name, "updated_at": datetime.now(timezone.utc)}}
+        )
 
     return {
         "status": "success",
-        "message": f"Student '{student.get('student_name')}' updated successfully.",
+        "message": f"Student '{latest_name}' updated successfully.",
         "student_id": str(student["_id"]),
+        "student_name": latest_name,
         "student_class": update_doc.get("student_class") or student.get("student_class"),
         "guardian_phone": update_doc.get("guardian_phone") or student.get("guardian_phone"),
         "student_phone": resolved_phone or student.get("student_phone"),

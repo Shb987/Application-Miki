@@ -390,45 +390,63 @@ async def edusoft_update_student(
     payload: EduSoftUpdateStudent,
     _: str = Depends(verify_edusoft_api_key)
 ):
-    student = None
-    target_student_id = payload.student_id
+    from app.routes.external_registration_routes import (
+        calculate_age_from_dob,
+        normalize_syllabus_category,
+        find_student_for_external_update,
+    )
 
-    if not target_student_id and payload.username:
-        cred = await db.edusoft_credentials.find_one({"username": payload.username})
-        if cred:
-            target_student_id = str(cred.get("student_id"))
+    resolved_name = None
+    for name_cand in [payload.student_name, payload.name, payload.full_name]:
+        if name_cand and str(name_cand).strip():
+            resolved_name = str(name_cand).strip()
+            break
 
-    if target_student_id:
-        try:
-            s_oid = ObjectId(target_student_id)
-            student = await db.students.find_one({"$or": [{"_id": target_student_id}, {"_id": s_oid}]})
-        except Exception:
-            student = await db.students.find_one({"_id": target_student_id})
+    resolved_g_phone = None
+    for g_cand in [payload.guardian_phone, payload.father_phone, payload.parent_phone, payload.parent_mobile]:
+        if g_cand and str(g_cand).strip():
+            g_digits = re.sub(r'\D', '', str(g_cand).strip())
+            if len(g_digits) >= 10:
+                resolved_g_phone = g_digits[-10:]
+                break
+            elif len(g_digits) > 0:
+                resolved_g_phone = g_digits
+                break
+
+    resolved_phone = None
+    for candidate in [payload.student_phone, payload.student_mobile, payload.phone_number, payload.mobileno, payload.mobile_no, payload.phone, payload.mobile, payload.mobile_number, payload.contact_no, payload.mob_no]:
+        if candidate and str(candidate).strip():
+            digits = re.sub(r'\D', '', str(candidate).strip())
+            if len(digits) >= 10:
+                resolved_phone = digits[-10:]
+                break
+            elif len(digits) > 0:
+                resolved_phone = digits
+                break
 
     resolved_adm = extract_admission_no_from_payload(payload)
-    if not student and resolved_adm:
-        student = await db.students.find_one({"admission_no": resolved_adm})
-        if not student:
-            cred = await db.edusoft_credentials.find_one({"admission_no": resolved_adm})
-            if cred and cred.get("student_id"):
-                try:
-                    s_oid = ObjectId(str(cred["student_id"]))
-                    student = await db.students.find_one({"$or": [{"_id": str(cred["student_id"])}, {"_id": s_oid}]})
-                except Exception:
-                    student = await db.students.find_one({"_id": str(cred["student_id"])})
+
+    student = await find_student_for_external_update(
+        db,
+        payload,
+        resolved_adm=resolved_adm,
+        resolved_st_phone=resolved_phone,
+        resolved_g_phone=resolved_g_phone,
+        resolved_name=resolved_name,
+    )
 
     if not student:
+        print(
+            f"[EduSoft update-student 404] student_id={payload.student_id}, username={payload.username}, "
+            f"admission_no={resolved_adm}, name={resolved_name}, st_phone={resolved_phone}, g_phone={resolved_g_phone}, "
+            f"extra_keys={list((getattr(payload, 'model_extra', None) or {}).keys())}"
+        )
         raise HTTPException(
             status_code=404,
             detail="Student not found. Please provide valid student_id, EduSoft username, or admission_no."
         )
 
     update_doc = {"updated_at": datetime.now(timezone.utc)}
-    resolved_name = None
-    for name_cand in [payload.student_name, payload.name, payload.full_name]:
-        if name_cand and str(name_cand).strip():
-            resolved_name = str(name_cand).strip()
-            break
     if resolved_name:
         update_doc["student_name"] = resolved_name
     if payload.email or payload.student_email:
@@ -451,7 +469,6 @@ async def edusoft_update_student(
     if payload.address:
         update_doc["address"] = payload.address
     if payload.dob:
-        from app.routes.external_registration_routes import calculate_age_from_dob
         update_doc["dob"] = payload.dob
         age = calculate_age_from_dob(payload.dob)
         if age is not None:
@@ -459,36 +476,13 @@ async def edusoft_update_student(
     if payload.guardian_name:
         update_doc["guardian_name"] = payload.guardian_name
     if payload.syllabus or payload.category:
-        from app.routes.external_registration_routes import normalize_syllabus_category
         resolved_cat = normalize_syllabus_category(payload.syllabus or payload.category, default=None)
         if resolved_cat:
             update_doc["category"] = resolved_cat
             update_doc["syllabus"] = resolved_cat
 
-    resolved_g_phone = None
-    for g_cand in [payload.guardian_phone, payload.father_phone, payload.parent_phone, payload.parent_mobile]:
-        if g_cand and str(g_cand).strip():
-            g_digits = re.sub(r'\D', '', str(g_cand).strip())
-            if len(g_digits) >= 10:
-                resolved_g_phone = g_digits[-10:]
-                break
-            elif len(g_digits) > 0:
-                resolved_g_phone = g_digits
-                break
-
     if resolved_g_phone:
         update_doc["guardian_phone"] = resolved_g_phone
-
-    resolved_phone = None
-    for candidate in [payload.student_phone, payload.student_mobile, payload.phone_number, payload.mobileno, payload.mobile_no, payload.phone, payload.mobile, payload.mobile_number, payload.contact_no, payload.mob_no]:
-        if candidate and str(candidate).strip():
-            digits = re.sub(r'\D', '', str(candidate).strip())
-            if len(digits) >= 10:
-                resolved_phone = digits[-10:]
-                break
-            elif len(digits) > 0:
-                resolved_phone = digits
-                break
 
     if resolved_phone:
         update_doc["student_phone"] = resolved_phone
@@ -505,7 +499,6 @@ async def edusoft_update_student(
     if resolved_adm:
         await sync_edusoft_admission_no(db, student["_id"], resolved_adm)
 
-    # Sync updated metadata to edusoft_credentials as well
     cred_sync = {}
     if resolved_name:
         cred_sync["student_name"] = resolved_name

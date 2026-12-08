@@ -102,6 +102,19 @@
         background-color: #252936 !important;
         border-color: #2d3243 !important;
     }
+    .view-fb-msg-box {
+        background-color: #f8fafc !important;
+        border-color: #e2e8f0 !important;
+        color: #1e293b !important;
+    }
+    #viewFeedbackModal .modal-content {
+        background-color: #ffffff;
+        color: #1e293b;
+    }
+    #viewFeedbackModal .modal-title,
+    #viewFeedbackModal #view-fb-user {
+        color: #0f172a;
+    }
     body.dark-only .view-fb-msg-box,
     html.dark-only .view-fb-msg-box {
         background-color: #252936 !important;
@@ -198,9 +211,9 @@
                     </select>
                 </div>
                 <div class="col-md-3 d-flex gap-2 justify-content-md-end">
-                    <button class="btn btn-primary btn-sm px-3" onclick="loadFeedbacks(true)">
+                    <!-- <button class="btn btn-primary btn-sm px-3" onclick="loadFeedbacks(true)">
                         <i data-feather="search" style="width: 14px; height: 14px;"></i> Filter
-                    </button>
+                    </button> -->
                     <button class="btn btn-outline-secondary btn-sm" onclick="resetFeedbackFilters()" title="Reset">
                         <i data-feather="refresh-ccw" style="width: 14px; height: 14px;"></i>
                     </button>

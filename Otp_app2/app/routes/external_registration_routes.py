@@ -684,40 +684,184 @@ async def external_register_student(
     response_model=dict,
     include_in_schema=False
 )
+async def _find_student_by_id_or_str(db, sid: str):
+    if not sid:
+        return None
+    sid_str = str(sid).strip()
+    try:
+        s_oid = ObjectId(sid_str)
+        doc = await db.students.find_one({"$or": [{"_id": sid_str}, {"_id": s_oid}]})
+        if doc:
+            return doc
+    except Exception:
+        pass
+    return await db.students.find_one({"$or": [{"_id": sid_str}, {"edusoft_student_id": sid_str}]})
+
+
+async def find_student_for_external_update(
+    db,
+    payload,
+    resolved_adm: Optional[str] = None,
+    resolved_st_phone: Optional[str] = None,
+    resolved_g_phone: Optional[str] = None,
+    resolved_name: Optional[str] = None,
+):
+    """
+    Comprehensive student lookup for EduSoft / External update endpoints.
+    Supports student_id, username (edusoft_credentials), admission_no,
+    name + phone, name + guardian_phone, name + dob (+ school link), and unique phone/name+school.
+    """
+    extra = getattr(payload, "model_extra", None) or {}
+
+    # 1. By student_id / edusoft_student_id
+    for id_cand in [getattr(payload, "student_id", None), extra.get("edusoft_student_id"), extra.get("user_id")]:
+        if id_cand and str(id_cand).strip():
+            student = await _find_student_by_id_or_str(db, str(id_cand).strip())
+            if student:
+                return student
+
+    # 2. By EduSoft username
+    uname = getattr(payload, "username", None) or extra.get("edusoft_username") or extra.get("user_name")
+    if uname and str(uname).strip():
+        uname_str = str(uname).strip()
+        cred = await db.edusoft_credentials.find_one(
+            {"username": {"$regex": f"^{re.escape(uname_str)}$", "$options": "i"}}
+        )
+        if cred and cred.get("student_id"):
+            student = await _find_student_by_id_or_str(db, str(cred["student_id"]))
+            if student:
+                return student
+
+    # 3. By admission_no (students + edusoft_credentials)
+    if resolved_adm:
+        adm_regex = {"$regex": f"^{re.escape(resolved_adm.strip())}$", "$options": "i"}
+        student = await db.students.find_one({"admission_no": adm_regex})
+        if student:
+            return student
+        cred = await db.edusoft_credentials.find_one({"admission_no": adm_regex})
+        if cred and cred.get("student_id"):
+            student = await _find_student_by_id_or_str(db, str(cred["student_id"]))
+            if student:
+                return student
+
+    name_filter = (
+        {"student_name": {"$regex": f"^{re.escape(resolved_name.strip())}$", "$options": "i"}}
+        if resolved_name and resolved_name.strip()
+        else None
+    )
+
+    # 4. By name + student_phone
+    if name_filter and resolved_st_phone and not is_dummy_or_placeholder_phone(resolved_st_phone):
+        student = await db.students.find_one({
+            "$and": [
+                name_filter,
+                {
+                    "$or": [
+                        {"student_phone": resolved_st_phone},
+                        {"mobile_number": resolved_st_phone},
+                        {"phone": resolved_st_phone},
+                        {"phone_number": resolved_st_phone},
+                        {"mobileno": resolved_st_phone},
+                        {"mobile_no": resolved_st_phone},
+                    ]
+                }
+            ]
+        })
+        if student:
+            return student
+
+    # 5. By name + guardian_phone
+    if name_filter and resolved_g_phone and not is_dummy_or_placeholder_phone(resolved_g_phone):
+        student = await db.students.find_one({
+            "$and": [
+                name_filter,
+                {
+                    "$or": [
+                        {"guardian_phone": resolved_g_phone},
+                        {"parent_mobile": resolved_g_phone},
+                    ]
+                }
+            ]
+        })
+        if student:
+            return student
+
+    # 6. By name + dob (+ optional school link)
+    dob_val = getattr(payload, "dob", None)
+    link_val = getattr(payload, "link", None) or extra.get("school_link")
+    if name_filter and dob_val:
+        if link_val:
+            school = await db.schools.find_one({"link": link_val})
+            if school:
+                student = await db.students.find_one({
+                    "$and": [name_filter, {"dob": dob_val}, {"school_id": str(school["_id"])}]
+                })
+                if student:
+                    return student
+        student = await db.students.find_one({"$and": [name_filter, {"dob": dob_val}]})
+        if student:
+            return student
+
+    # 7. Unique match by name + school link
+    if name_filter and link_val:
+        school = await db.schools.find_one({"link": link_val})
+        if school:
+            matches = await db.students.find(
+                {"$and": [name_filter, {"school_id": str(school["_id"])}]}
+            ).to_list(length=2)
+            if len(matches) == 1:
+                return matches[0]
+
+    # 8. Unique match by non-dummy student_phone
+    if resolved_st_phone and not is_dummy_or_placeholder_phone(resolved_st_phone):
+        matches = await db.students.find({
+            "$or": [
+                {"student_phone": resolved_st_phone},
+                {"mobile_number": resolved_st_phone},
+                {"phone": resolved_st_phone},
+                {"phone_number": resolved_st_phone},
+                {"mobileno": resolved_st_phone},
+                {"mobile_no": resolved_st_phone},
+            ]
+        }).to_list(length=2)
+        if len(matches) == 1:
+            return matches[0]
+
+    return None
+
+
 async def external_update_student(
     payload: ExternalStudentUpdate,
     _: str = Depends(verify_api_key)
 ):
-    student = None
-    if payload.student_id:
-        try:
-            s_oid = ObjectId(payload.student_id)
-            student = await db.students.find_one({"$or": [{"_id": payload.student_id}, {"_id": s_oid}]})
-        except Exception:
-            student = await db.students.find_one({"_id": payload.student_id})
-
-    if not student and payload.name and payload.dob and payload.link:
-        school = await db.schools.find_one({"link": payload.link})
-        if school:
-            student = await db.students.find_one({
-                "student_name": payload.name,
-                "dob": payload.dob,
-                "school_id": str(school["_id"])
-            })
-
     resolved_admission_no = payload.get_resolved_admission_no()
-    if not student and resolved_admission_no:
-        student = await db.students.find_one({"admission_no": resolved_admission_no})
-
-    if not student:
-        raise HTTPException(status_code=404, detail="Student not found for updating")
-
-    update_fields = {"updated_at": datetime.now(timezone.utc)}
+    resolved_st_phone = payload.get_resolved_student_phone()
+    resolved_g_phone = payload.get_resolved_guardian_phone()
     resolved_name = None
     for name_cand in [payload.student_name, payload.name, payload.full_name]:
         if name_cand and str(name_cand).strip():
             resolved_name = str(name_cand).strip()
             break
+
+    student = await find_student_for_external_update(
+        db,
+        payload,
+        resolved_adm=resolved_admission_no,
+        resolved_st_phone=resolved_st_phone,
+        resolved_g_phone=resolved_g_phone,
+        resolved_name=resolved_name,
+    )
+
+    if not student:
+        print(
+            f"[External update-student 404] student_id={payload.student_id}, "
+            f"admission_no={resolved_admission_no}, name={resolved_name}, "
+            f"st_phone={resolved_st_phone}, g_phone={resolved_g_phone}, "
+            f"extra_keys={list((getattr(payload, 'model_extra', None) or {}).keys())}"
+        )
+        raise HTTPException(status_code=404, detail="Student not found for updating")
+
+    update_fields = {"updated_at": datetime.now(timezone.utc)}
     if resolved_name:
         update_fields["student_name"] = resolved_name
     if payload.email or payload.student_email:

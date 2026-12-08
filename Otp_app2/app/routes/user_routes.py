@@ -179,6 +179,8 @@ async def register_student(
             update_fields["is_user"] = True
 
         await db.students.update_one({"_id": student_oid}, {"$set": update_fields})
+        from app.services.edusoft_sync_service import schedule_edusoft_student_sync
+        schedule_edusoft_student_sync(db, student_oid, update_fields)
     else:
         # 1️⃣ Create student document
         student_doc = {
@@ -358,6 +360,8 @@ async def register_student_public(
         if school_id: update_fields["school_id"] = school_id
 
         await db.students.update_one({"_id": student_oid}, {"$set": update_fields})
+        from app.services.edusoft_sync_service import schedule_edusoft_student_sync
+        schedule_edusoft_student_sync(db, student_oid, update_fields)
     else:
         # 2️⃣ Create Student Document
         student_doc = {
@@ -467,6 +471,9 @@ async def update_student(
 
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Student not found")
+
+    from app.services.edusoft_sync_service import schedule_edusoft_student_sync
+    schedule_edusoft_student_sync(db, student_oid, update_data)
 
     return {
         "status_code": 200,

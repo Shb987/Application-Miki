@@ -38,4 +38,7 @@ class Settings:
     # EduSoft default school link fallback
     EDUSOFT_DEFAULT_SCHOOL_LINK: str = os.getenv("EDUSOFT_DEFAULT_SCHOOL_LINK", "https://school.onedusoft.in/")
 
+    # EduSoft outbound student-update webhook URL (called when an EduSoft student is updated in Miki)
+    EDUSOFT_SYNC_URL: str = os.getenv("EDUSOFT_SYNC_URL", "https://school.onedusoft.in/")
+
 settings = Settings()

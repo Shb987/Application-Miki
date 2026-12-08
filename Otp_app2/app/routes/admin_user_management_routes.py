@@ -669,6 +669,10 @@ async def update_student_phone(
     updated_student = await db.students.find_one({"_id": s_oid})
     await resolve_and_enrich_student_school(updated_student, persist=True)
 
+    # Sync updated details back to EduSoft (only if student is registered in EduSoft)
+    from app.services.edusoft_sync_service import schedule_edusoft_student_sync
+    schedule_edusoft_student_sync(db, s_oid, student_update)
+
     # Ensure EduSoft credentials retain student link and school link
     try:
         cred = await db.edusoft_credentials.find_one({"$or": [{"student_id": student_id}, {"student_id": s_oid}]})

@@ -2238,7 +2238,7 @@
       }
       const d = new Date(iso);
       if (isNaN(d.getTime())) return String(ts);
-      return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
+      return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
     };
     if (item.created_at) {
       document.getElementById('meta_created_at_wrap').style.display = 'block';

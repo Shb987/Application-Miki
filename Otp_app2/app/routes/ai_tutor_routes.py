@@ -301,8 +301,16 @@ async def chat_with_tutor(payload: TutorChatRequest, background_tasks: Backgroun
 
     current_time = datetime.now().strftime("%A, %d %B %Y, %I:%M %p")
 
-    # 3. Router: Classify Intent
-    intent = await classify_intent(user_message)
+    # 3. Router: Classify Intent (bypass web search for questions about MIKI's own identity)
+    msg_lower = user_message.lower().strip()
+    is_miki_identity_q = any(
+        phrase in msg_lower
+        for phrase in ("what is miki", "who is miki", "who are you", "full form of miki", "miki full form", "about miki", "meaning of miki")
+    )
+    if is_miki_identity_q:
+        intent = "GENERAL"
+    else:
+        intent = await classify_intent(user_message)
     print(f"🧠 Intent Classified: {intent}")
 
     rag_context = ""
@@ -369,6 +377,11 @@ async def chat_with_tutor(payload: TutorChatRequest, background_tasks: Backgroun
     Student Name: {student_name}
     Student Class: {student_class}
     Source of Information: {source_type}.
+
+    === ABOUT MIKI (IDENTITY) ===
+    - MIKI stands for "Mentoring Intelligence for Key Insights".
+    - MIKI is an AI-powered education system and smart learning companion designed to help students with interactive AI tutoring, digital tuition classes, voice-based learning, exam preparation, and knowledge exploration.
+    - If the student asks "What is Miki?", "Who are you?", or "What is the full form of Miki?", explain clearly that MIKI is an education system and its full form is Mentoring Intelligence for Key Insights.
 
     === MIKI AI TUTOR – CURRENT AFFAIRS AND REAL-TIME INFORMATION INSTRUCTIONS ===
 

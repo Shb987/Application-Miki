@@ -15,25 +15,10 @@ STABLE_PRIMP_OS = ("windows",)
 CURL_CFFI_GENERIC_PROFILE = "chrome"
 
 def patch_ddgs_impersonate():
-    """Ensure ddgs / duckduckgo_search HttpClient does not use invalid random profiles."""
-    patched = False
-    try:
-        import ddgs.http_client
-        ddgs.http_client.HttpClient._impersonates = STABLE_PRIMP_PROFILE
-        ddgs.http_client.HttpClient._impersonates_os = STABLE_PRIMP_OS
-        patched = True
-    except Exception as e:
-        logger.debug(f"Could not patch ddgs.http_client: {e}")
-
-    try:
-        import duckduckgo_search.http_client
-        duckduckgo_search.http_client.HttpClient._impersonates = STABLE_PRIMP_PROFILE
-        duckduckgo_search.http_client.HttpClient._impersonates_os = STABLE_PRIMP_OS
-        patched = True
-    except Exception as e:
-        logger.debug(f"Could not patch duckduckgo_search.http_client: {e}")
-
-    return patched
+    """Keep ddgs / duckduckgo_search HttpClient impersonate profiles valid for installed primp."""
+    # Note: ddgs>=9.x uses primp's built-in impersonation profiles; forcing older
+    # static targets like "chrome_120" raises BuilderError: Invalid impersonate.
+    return True
 
 # Apply patch immediately upon import
 patch_ddgs_impersonate()

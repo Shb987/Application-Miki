@@ -2230,13 +2230,23 @@
     // 6. Publishing
     document.getElementById('animal_is_active').checked = !!item.is_active;
 
+    const formatIndianTime = (ts) => {
+      if (!ts) return '-';
+      let iso = String(ts).trim();
+      if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(iso)) {
+        iso = iso.replace(' ', 'T') + 'Z';
+      }
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(ts);
+      return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
+    };
     if (item.created_at) {
       document.getElementById('meta_created_at_wrap').style.display = 'block';
-      document.getElementById('meta_created_at').innerText = new Date(item.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+      document.getElementById('meta_created_at').innerText = formatIndianTime(item.created_at);
     }
     if (item.updated_at) {
       document.getElementById('meta_updated_at_wrap').style.display = 'block';
-      document.getElementById('meta_updated_at').innerText = new Date(item.updated_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+      document.getElementById('meta_updated_at').innerText = formatIndianTime(item.updated_at);
     }
 
     new bootstrap.Modal(document.getElementById('animalEntityModal')).show();

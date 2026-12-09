@@ -142,6 +142,12 @@ def serialize_doc(doc, cat_image_map=None):
         return None
     doc = dict(doc)
     doc["id"] = str(doc.pop("_id")) if "_id" in doc else doc.get("id", "")
+    for dt_field in ("created_at", "updated_at"):
+        dt_val = doc.get(dt_field)
+        if isinstance(dt_val, datetime):
+            if dt_val.tzinfo is None:
+                dt_val = dt_val.replace(tzinfo=timezone.utc)
+            doc[dt_field] = dt_val.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
     if "gallery_images" not in doc or doc["gallery_images"] is None:
         doc["gallery_images"] = []
     if "descriptions" not in doc or doc["descriptions"] is None:

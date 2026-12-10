@@ -303,13 +303,19 @@ async def get_student_profile(
         from app.routes.external_registration_routes import calculate_age_from_dob
         student["age"] = calculate_age_from_dob(student.get("dob"))
 
-    if not student.get("admission_no"):
-        cred_doc = await db.edusoft_credentials.find_one(
-            {"$or": [{"student_id": student_id}, {"student_id": s_oid}]},
-            {"admission_no": 1}
-        )
-        if cred_doc and cred_doc.get("admission_no"):
-            student["admission_no"] = cred_doc["admission_no"]
+    cred_doc = await db.edusoft_credentials.find_one(
+        {"$or": [{"student_id": student_id}, {"student_id": s_oid}]},
+        {"admission_no": 1, "username": 1, "edusoft_student_id": 1}
+    )
+    if not student.get("admission_no") and cred_doc and cred_doc.get("admission_no"):
+        student["admission_no"] = cred_doc["admission_no"]
+
+    raw_edusoft_sid = (
+        student.get("edusoft_student_id")
+        or (cred_doc.get("edusoft_student_id") if cred_doc else None)
+        or (cred_doc.get("username") if cred_doc else None)
+    )
+    student["edusoft_student_id"] = str(raw_edusoft_sid).strip() if raw_edusoft_sid is not None and str(raw_edusoft_sid).strip() else None
 
     g_phone = student.get("guardian_phone")
     if not g_phone:

@@ -1,4 +1,5 @@
 import os
+import re
 import asyncio
 import time
 from datetime import datetime, timezone
@@ -23,6 +24,16 @@ client = AsyncOpenAI(api_key=OPENAI_API_KEY)
 
 # MongoDB collection
 history_collection = db.voice_assistant_history
+
+_MIKI_WAKEWORD_RE = re.compile(r"\b(mickey|mikey|micki|micky|meekee|meeki|mikki)\b", re.IGNORECASE)
+
+
+def normalize_miki_wakeword(text: str) -> str:
+    """Normalize common speech-to-text misrecognitions of 'Miki' (e.g. 'Hey Mickey' -> 'Hey Miki')."""
+    if not text:
+        return text
+    return _MIKI_WAKEWORD_RE.sub("Miki", text)
+
 
 async def save_chat_event(student_id: str, session_id: str, role: str, content: str):
     """Utility to save a chat event to MongoDB."""
@@ -50,6 +61,7 @@ async def handle_realtime_voice(websocket: WebSocket, student_id: str, session_i
     # 🎙 Conversational-mode instructions — plain speech, no markdown, 11 strict rules
     instructions += f"""
     - You are Miki, a conversational Indian AI tutor.
+    - If the student says something that sounds like "Hey Mickey", "Mickey", "Mikey", "Micki", or "Micky", they are saying your name "Miki" — treat it as "Miki".
     - Current Year: {datetime.now().year}. For any question about current affairs, news, recent events, current-year results, or current officeholders (such as the current Prime Minister, President, Chief Ministers, or Ministers), ALWAYS call `web_search` with the current year and NEVER answer from outdated memory with a previous officeholder.
     - Always speak and respond in clear, natural Indian English (use Indian English spelling/phrasing, relatable Indian school/everyday examples, ₹/Rupees, and metric units where applicable).
     - NEVER use markdown: no asterisks, no bullet points, no numbered lists, no bold.
@@ -124,7 +136,10 @@ async def handle_realtime_voice(websocket: WebSocket, student_id: str, session_i
                     "instructions": instructions,
                     "modalities": ["audio", "text"],
                     "voice": "coral",
-                    "input_audio_transcription": {"model": "whisper-1"},
+                    "input_audio_transcription": {
+                        "model": "whisper-1",
+                        "prompt": "Miki, Hey Miki, Mentoring Intelligence for Key Insights"
+                    },
                     "temperature": 0.6,
                     "max_response_output_tokens": 1200,
                     "turn_detection": {
@@ -291,7 +306,7 @@ async def handle_realtime_voice(websocket: WebSocket, student_id: str, session_i
                             print("⚠️ Ignoring noise transcript.", flush=True)
                             continue
 
-                        clean_text = user_text.strip()
+                        clean_text = normalize_miki_wakeword(user_text.strip())
 
                         # 🔁 ECHO DETECTION: Discard transcripts that closely
                         # match what Miki just said — those are speaker echoes.
@@ -434,6 +449,7 @@ async def handle_fallback_voice(websocket: WebSocket, student_id: str, session_i
     instructions = ai_tutor_service.get_persona_instructions(student_name, student_class)
     instructions += f"""
     - You are Miki, a conversational Indian AI tutor.
+    - If the student says something that sounds like "Hey Mickey", "Mickey", "Mikey", "Micki", or "Micky", they are saying your name "Miki" — treat it as "Miki".
     - Current Year: {datetime.now().year}. For any question about current affairs, news, recent events, current-year results, or current officeholders (such as the current Prime Minister, President, Chief Ministers, or Ministers), ALWAYS call `web_search` with the current year and NEVER answer from outdated memory with a previous officeholder.
     - Always speak and respond in clear, natural Indian English (use Indian English spelling/phrasing, relatable Indian school/everyday examples, ₹/Rupees, and metric units where applicable).
     - NEVER use markdown: no asterisks, no bullet points, no numbered lists, no bold.
@@ -513,9 +529,10 @@ async def handle_fallback_voice(websocket: WebSocket, student_id: str, session_i
                 try:
                     transcript_res = await client.audio.transcriptions.create(
                         model="whisper-1",
-                        file=wav_file
+                        file=wav_file,
+                        prompt="Miki, Hey Miki, Mentoring Intelligence for Key Insights"
                     )
-                    user_text = transcript_res.text
+                    user_text = normalize_miki_wakeword(transcript_res.text)
                 except Exception as t_err:
                     print(f"⚠️ Transcription error: {t_err}", flush=True)
 

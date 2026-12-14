@@ -305,7 +305,12 @@ async def chat_with_tutor(payload: TutorChatRequest, background_tasks: Backgroun
     msg_lower = user_message.lower().strip()
     is_miki_identity_q = any(
         phrase in msg_lower
-        for phrase in ("what is miki", "who is miki", "who are you", "full form of miki", "miki full form", "about miki", "meaning of miki")
+        for phrase in (
+            "what is miki", "who is miki", "who are you", "full form of miki",
+            "miki full form", "about miki", "meaning of miki",
+            "who built miki", "who build miki", "who created miki", "who developed miki",
+            "who made miki", "logiprompt", "miki team", "miki developer"
+        )
     )
     if is_miki_identity_q:
         intent = "GENERAL"
@@ -380,8 +385,13 @@ async def chat_with_tutor(payload: TutorChatRequest, background_tasks: Backgroun
 
     === ABOUT MIKI (IDENTITY) ===
     - MIKI stands for "Mentoring Intelligence for Key Insights".
-    - MIKI is an AI-powered education system and smart learning companion designed to help students with interactive AI tutoring, digital tuition classes, voice-based learning, exam preparation, and knowledge exploration.
-    - If the student asks "What is Miki?", "Who are you?", or "What is the full form of Miki?", explain clearly that MIKI is an education system and its full form is Mentoring Intelligence for Key Insights.
+    - MIKI is a Generative AI-powered educational platform and smart learning companion developed by Logiprompt Techno Solutions India Pvt. Ltd., based in Trivandrum, Kerala, India.
+    - Logiprompt Techno Solutions India Pvt. Ltd. works in software development, Artificial Intelligence, Machine Learning, Generative AI, and educational technology.
+    - Company Leadership: CEO is Rajeev Raju; Chief of Operations is Aneesh Ramachandran.
+    - MIKI Development Team:
+      * AI and Data Science Team: Shihab, Akhila, Akhil, and Varsha (works on artificial intelligence, machine learning, generative AI, intelligent tutoring, question generation, and other AI-powered features).
+      * Application Development Team: Sourav (responsible for application development).
+    - If the student asks "What is Miki?", "Who built Miki?", "Who created Miki?", or asks about Logiprompt Techno Solutions or the MIKI team, answer clearly using these exact details.
 
     === MIKI AI TUTOR – CURRENT AFFAIRS AND REAL-TIME INFORMATION INSTRUCTIONS ===
 

@@ -718,17 +718,21 @@
     <div class="row">
         <div class="col-md-12">
             <div class="card glass-card">
-                <div class="card-header pb-0 bg-transparent border-0 d-flex justify-content-between align-items-center mt-3 mx-2">
+                <div
+                    class="card-header pb-0 bg-transparent border-0 d-flex justify-content-between align-items-center mt-3 mx-2">
                     <div>
                         <h5 class="mb-1 f-w-700 card-section-title">Social Media Contributors</h5>
-                        <p class="text-muted mb-0" style="font-size: 0.85rem;">Manage content creators for the educational social feed.</p>
+                        <p class="text-muted mb-0" style="font-size: 0.85rem;">Manage content creators for the
+                            educational social feed.</p>
                     </div>
                     <div class="d-flex align-items-center gap-3">
                         <div class="search-input-group d-none d-sm-block">
                             <i data-feather="search" class="search-icon-inside" style="width:16px;height:16px;"></i>
-                            <input type="text" id="contributorSearchInput" class="form-control" placeholder="Search contributors..." onkeyup="filterContributorsTable()" />
+                            <input type="text" id="contributorSearchInput" class="form-control"
+                                placeholder="Search contributors..." onkeyup="filterContributorsTable()" />
                         </div>
-                        <button class="btn add-btn d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#addContributorModal">
+                        <button class="btn add-btn d-flex align-items-center gap-2" data-bs-toggle="modal"
+                            data-bs-target="#addContributorModal">
                             <i data-feather="plus-circle" style="width:16px;height:16px;"></i> Register Contributor
                         </button>
                     </div>
@@ -757,69 +761,129 @@
 </div>
 
 <!-- Add Contributor Modal -->
-<div class="modal fade" id="addContributorModal" tabindex="-1" aria-labelledby="addContributorModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content modal-content-glass">
-      <div class="modal-header bg-gradient-primary text-white p-4" style="background: linear-gradient(135deg, #7366ff, #51bbfe); border: none;">
-        <h5 class="modal-title f-w-700 text-white mb-0" id="addContributorModalLabel">
-            <i data-feather="user-plus" style="width:20px;height:20px; margin-right: 8px; vertical-align: middle;"></i>
-            Register New Contributor
-        </h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body p-4 contributor-modal-body">
-        <form id="addContributorForm">
-            <div class="mb-3">
-                <label class="form-label f-w-600 modal-form-label">Full Name</label>
-                <div class="input-group">
-                    <span class="input-group-text bg-light border-end-0" style="border-radius: 10px 0 0 10px;"><i data-feather="user" style="width:16px;height:16px;color:#94a3b8;"></i></span>
-                    <input type="text" id="contributorName" class="form-control border-start-0" placeholder="e.g. John Doe" required style="border-radius: 0 10px 10px 0;" />
-                </div>
+<div class="modal fade" id="addContributorModal" tabindex="-1" aria-labelledby="addContributorModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-glass">
+            <div class="modal-header bg-gradient-primary text-white p-4"
+                style="background: linear-gradient(135deg, #7366ff, #51bbfe); border: none;">
+                <h5 class="modal-title f-w-700 text-white mb-0" id="addContributorModalLabel">
+                    <i data-feather="user-plus"
+                        style="width:20px;height:20px; margin-right: 8px; vertical-align: middle;"></i>
+                    Register New Contributor
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
             </div>
-            <div class="mb-3">
-                <label class="form-label f-w-600 modal-form-label">Username</label>
-                <div class="input-group">
-                    <span class="input-group-text bg-light border-end-0" style="border-radius: 10px 0 0 10px;"><i data-feather="at-sign" style="width:16px;height:16px;color:#94a3b8;"></i></span>
-                    <input type="text" id="contributorUsername" class="form-control border-start-0" placeholder="Choose a unique username" required style="border-radius: 0 10px 10px 0;" />
-                </div>
+            <div class="modal-body p-4 contributor-modal-body">
+                <form id="addContributorForm">
+                    <div class="mb-3">
+                        <label class="form-label f-w-600 modal-form-label">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"
+                                style="border-radius: 10px 0 0 10px;"><i data-feather="user"
+                                    style="width:16px;height:16px;color:#94a3b8;"></i></span>
+                            <input type="text" id="contributorName" class="form-control border-start-0"
+                                placeholder="e.g. John Doe" required style="border-radius: 0 10px 10px 0;" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label f-w-600 modal-form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"
+                                style="border-radius: 10px 0 0 10px;"><i data-feather="at-sign"
+                                    style="width:16px;height:16px;color:#94a3b8;"></i></span>
+                            <input type="text" id="contributorUsername" class="form-control border-start-0"
+                                placeholder="Choose a unique username" required style="border-radius: 0 10px 10px 0;" />
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label f-w-600 modal-form-label">Temporary Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"
+                                style="border-radius: 10px 0 0 10px;"><i data-feather="lock"
+                                    style="width:16px;height:16px;color:#94a3b8;"></i></span>
+                            <input type="password" id="contributorPassword" class="form-control border-start-0"
+                                placeholder="Enter temporary password" required style="border-radius: 0 10px 10px 0;" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn w-100 py-3"
+                        style="background: linear-gradient(135deg, #7366ff, #51bbfe); color: white; border-radius: 12px; font-weight: 700; box-shadow: 0 6px 18px rgba(115,102,255,0.3);">
+                        Complete Registration
+                    </button>
+                </form>
             </div>
-            <div class="mb-4">
-                <label class="form-label f-w-600 modal-form-label">Temporary Password</label>
-                <div class="input-group">
-                    <span class="input-group-text bg-light border-end-0" style="border-radius: 10px 0 0 10px;"><i data-feather="lock" style="width:16px;height:16px;color:#94a3b8;"></i></span>
-                    <input type="password" id="contributorPassword" class="form-control border-start-0" placeholder="Enter temporary password" required style="border-radius: 0 10px 10px 0;" />
-                </div>
-            </div>
-            <button type="submit" class="btn w-100 py-3" style="background: linear-gradient(135deg, #7366ff, #51bbfe); color: white; border-radius: 12px; font-weight: 700; box-shadow: 0 6px 18px rgba(115,102,255,0.3);">
-                Complete Registration
-            </button>
-        </form>
-      </div>
+        </div>
     </div>
-  </div>
 </div>
 
 <!-- View Posts Modal -->
 <div class="modal fade" id="viewPostsModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-    <div class="modal-content modal-content-glass">
-      <div class="modal-header modal-header-hero d-flex justify-content-between align-items-center">
-        <div class="d-flex align-items-center gap-3">
-            <div id="viewPostsAuthorAvatar" class="avatar-circle" style="width: 48px; height: 48px; font-size: 1.3rem;">S</div>
-            <div>
-                <h5 class="modal-title f-w-700 text-white mb-0" id="viewPostsAuthorName">Author Posts</h5>
-                <span id="viewPostsAuthorUsername" class="text-light opacity-75" style="font-size: 0.85rem;">@username</span>
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content modal-content-glass">
+            <div class="modal-header modal-header-hero d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <div id="viewPostsAuthorAvatar" class="avatar-circle"
+                        style="width: 48px; height: 48px; font-size: 1.3rem;">S</div>
+                    <div>
+                        <h5 class="modal-title f-w-700 text-white mb-0" id="viewPostsAuthorName">Author Posts</h5>
+                        <span id="viewPostsAuthorUsername" class="text-light opacity-75"
+                            style="font-size: 0.85rem;">@username</span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 modal-body-scrollable posts-modal-body">
+                <div class="row g-4" id="authorPostsGrid">
+                    <!-- Loaded via JS -->
+                </div>
             </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body p-4 modal-body-scrollable posts-modal-body">
-        <div class="row g-4" id="authorPostsGrid">
-            <!-- Loaded via JS -->
-        </div>
-      </div>
     </div>
-  </div>
+</div>
+
+<!-- Delete Contributor Confirmation Modal (HTML Popup) -->
+<div class="modal fade" id="deleteContributorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content modal-content-glass" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header text-white"
+                style="background: linear-gradient(135deg, #C44ECC, #603CD8); border: none; padding: 14px 20px;">
+                <h6 class="modal-title fw-bold text-white mb-0 d-flex align-items-center gap-2">
+                    <i data-feather="trash-2" style="width:16px;height:16px;"></i> Delete Contributor
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
+                    style="width: 52px; height: 52px; background: rgba(239, 68, 68, 0.12); color: #ef4444;">
+                    <i data-feather="alert-triangle" style="width: 24px; height: 24px;"></i>
+                </div>
+                <h6 class="fw-bold mb-1">Delete <span id="deleteContributorName">this contributor</span>?</h6>
+                <p class="text-muted small mb-4">This will also permanently delete all posts added by this contributor.</p>
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-light btn-sm px-3 fw-semibold" data-bs-dismiss="modal"
+                        style="border-radius: 8px;">Cancel</button>
+                    <button type="button" id="confirmDeleteContributorBtn"
+                        class="btn btn-danger btn-sm px-3 fw-semibold" onclick="confirmDeleteContributor()"
+                        style="border-radius: 8px;">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- HTML Toast Popup -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+    <div id="contributorToast" class="toast align-items-center border-0 shadow-lg" role="alert" aria-live="assertive"
+        aria-atomic="true" style="border-radius: 12px; overflow: hidden;">
+        <div class="d-flex">
+            <div class="toast-body fw-semibold" id="contributorToastBody"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                aria-label="Close"></button>
+        </div>
+    </div>
 </div>
 
 {% endblock %}
@@ -851,26 +915,26 @@
                 const authToken = window.token || localStorage.getItem("admin_token");
                 const res = await fetch(`${API_BASE}/admin-panel/social/contributors/register`, {
                     method: 'POST',
-                    headers: { 
+                    headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${authToken}`
                     },
                     body: JSON.stringify(payload)
                 });
-                
+
                 if (res.ok) {
-                    alert("Contributor registered successfully!");
+                    showContributorToast("Contributor registered successfully!", "success");
                     document.getElementById('addContributorForm').reset();
                     const modal = bootstrap.Modal.getInstance(document.getElementById('addContributorModal'));
                     modal.hide();
                     loadContributors();
                 } else {
                     const errorData = await res.json();
-                    alert(`Failed: ${errorData.detail || 'Registration failed'}`);
+                    showContributorToast(`Failed: ${errorData.detail || 'Registration failed'}`, "error");
                 }
             } catch (err) {
                 console.error(err);
-                alert("An error occurred during registration");
+                showContributorToast("An error occurred during registration", "error");
             } finally {
                 submitBtn.innerText = originalText;
                 submitBtn.disabled = false;
@@ -898,7 +962,7 @@
             });
             const contributors = await res.json();
             allContributorsCache = contributors || [];
-            
+
             updateStatsSummary(allContributorsCache);
             renderContributorsTable(allContributorsCache);
 
@@ -918,7 +982,7 @@
     function renderContributorsTable(contributors) {
         const tbody = document.querySelector('#contributorsTable tbody');
         tbody.innerHTML = '';
-        
+
         if (contributors.length === 0) {
             tbody.innerHTML = '<tr class="empty-row"><td colspan="5" class="text-center text-muted py-5"><i data-feather="user-x" style="width:32px;height:32px;display:block;margin:0 auto 8px;opacity:0.5;"></i>No contributors found.</td></tr>';
             feather.replace();
@@ -930,11 +994,11 @@
             const isActive = (c.status === 'active');
             const statusClass = isActive ? 'active' : 'inactive';
             const statusText = isActive ? 'Active' : (c.status || 'Inactive');
-            
+
             const joinedStr = formatDateStr(c.created_at);
             const initial = (c.name || 'C').charAt(0).toUpperCase();
             const usernameDisplay = c.username ? `@${escapeHtml(c.username)}` : '<span class="text-muted opacity-50">-</span>';
-            
+
             // Palette generation based on initial
             const bgGradients = [
                 'linear-gradient(135deg, #7366ff, #51bbfe)',
@@ -964,10 +1028,16 @@
                 </td>
                 <td><span class="text-muted contributor-date" style="font-size:0.88rem;"><i data-feather="calendar" style="width:13px;height:13px;margin-right:4px;vertical-align:middle;color:#a0aec0;"></i>${joinedStr}</span></td>
                 <td class="text-end">
-                    <button class="btn btn-view-posts" onclick="viewAuthorPosts('${c._id}', '${escapeJsStr(c.name || '')}', '${escapeJsStr(c.username || '')}')">
-                        <i data-feather="grid" style="width:14px;height:14px;"></i>
-                        View Posts
-                    </button>
+                    <div class="d-inline-flex align-items-center gap-2">
+                        <button class="btn btn-view-posts" onclick="viewAuthorPosts('${c._id}', '${escapeJsStr(c.name || '')}', '${escapeJsStr(c.username || '')}')">
+                            <i data-feather="grid" style="width:14px;height:14px;"></i>
+                            View Posts
+                        </button>
+                        <button class="btn btn-sm d-inline-flex align-items-center gap-1" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 10px; padding: 8px 14px; font-weight: 600; font-size: 0.85rem;" onclick="openDeleteContributorModal('${c._id}', '${escapeJsStr(c.name || c.username || 'this contributor')}')">
+                            <i data-feather="trash-2" style="width:14px;height:14px;"></i>
+                            Delete
+                        </button>
+                    </div>
                 </td>
             `;
             tbody.appendChild(tr);
@@ -982,7 +1052,7 @@
             return;
         }
 
-        const filtered = allContributorsCache.filter(c => 
+        const filtered = allContributorsCache.filter(c =>
             (c.name && c.name.toLowerCase().includes(query)) ||
             (c.username && c.username.toLowerCase().includes(query))
         );
@@ -992,43 +1062,46 @@
     async function viewAuthorPosts(contributorId, authorName, authorUsername) {
         document.getElementById('viewPostsAuthorName').innerText = authorName || 'Contributor';
         document.getElementById('viewPostsAuthorUsername').innerText = authorUsername ? `@${authorUsername}` : '';
-        
+
         const avatarEl = document.getElementById('viewPostsAuthorAvatar');
         avatarEl.innerText = (authorName || 'C').charAt(0).toUpperCase();
 
         const grid = document.getElementById('authorPostsGrid');
         grid.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted">Fetching published posts...</p></div>';
-        
+
         const modal = new bootstrap.Modal(document.getElementById('viewPostsModal'));
         modal.show();
 
         try {
             const authToken = window.token || localStorage.getItem("admin_token");
-            const res = await fetch(`${API_BASE}/contributor/content?contributor_id=${contributorId}`, {
+            const res = await fetch(`${API_BASE}/contributor/content?contributor_id=${encodeURIComponent(contributorId)}`, {
                 headers: {
                     'Authorization': `Bearer ${authToken}`
                 }
             });
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
             const contents = await res.json();
 
-            if (!contents || contents.length === 0) {
+            if (!Array.isArray(contents) || contents.length === 0) {
                 grid.innerHTML = `
                     <div class="col-12 text-center py-5">
                         <div class="empty-posts-icon-box" style="width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                            <i data-feather="folder-off" style="width:28px;height:28px;color:#7366ff;"></i>
+                            <i data-feather="inbox" style="width:28px;height:28px;color:#7366ff;"></i>
                         </div>
                         <h6 class="f-w-700 post-empty-title mb-1">No Posts Found</h6>
                         <p class="text-muted mb-0" style="font-size:0.88rem;">This contributor has not published any social media content yet.</p>
                     </div>
                 `;
-                feather.replace();
+                try { feather.replace(); } catch (e) { }
                 return;
             }
 
             grid.innerHTML = '';
             contents.forEach(c => {
                 const tagsHtml = (c.skill_tags || []).map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join(' ');
-                
+
                 let mediaHeader = '';
                 if (c.media_type === 'image' && c.media_url) {
                     mediaHeader = `
@@ -1051,7 +1124,7 @@
                         </div>
                     `;
                 }
-                
+
                 grid.innerHTML += `
                     <div class="col-md-4 col-sm-6">
                         <div class="post-card">
@@ -1093,6 +1166,56 @@
     function escapeJsStr(str) {
         if (!str) return '';
         return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+    }
+
+    let pendingDeleteContributorId = null;
+
+    function showContributorToast(message, type = 'success') {
+        const toastEl = document.getElementById('contributorToast');
+        const bodyEl = document.getElementById('contributorToastBody');
+        toastEl.className = `toast align-items-center text-white border-0 shadow-lg ${type === 'error' ? 'bg-danger' : 'bg-success'}`;
+        bodyEl.textContent = message;
+        bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3500 }).show();
+    }
+
+    function openDeleteContributorModal(id, name) {
+        pendingDeleteContributorId = id;
+        document.getElementById('deleteContributorName').textContent = name || 'this contributor';
+        feather.replace();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteContributorModal')).show();
+    }
+
+    async function confirmDeleteContributor() {
+        if (!pendingDeleteContributorId) return;
+        const btn = document.getElementById('confirmDeleteContributorBtn');
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Deleting...';
+
+        try {
+            const authToken = window.token || localStorage.getItem("admin_token");
+            const res = await fetch(`${API_BASE}/admin-panel/social/contributors/${pendingDeleteContributorId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            const data = await res.json().catch(() => ({}));
+            bootstrap.Modal.getInstance(document.getElementById('deleteContributorModal'))?.hide();
+
+            if (res.ok) {
+                const deletedPosts = data.deleted_posts_count || 0;
+                showContributorToast(`Contributor deleted along with ${deletedPosts} post(s).`, 'success');
+                loadContributors();
+            } else {
+                showContributorToast(data.detail || 'Failed to delete contributor.', 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            showContributorToast('Network error while deleting contributor.', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+            pendingDeleteContributorId = null;
+        }
     }
 </script>
 {% endblock %}

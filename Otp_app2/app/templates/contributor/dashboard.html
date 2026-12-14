@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +9,8 @@
     <link rel="shortcut icon" href="/assets/images/miki_favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://unpkg.com/feather-icons"></script>
     <style>
@@ -47,6 +49,7 @@
         .brand-logo-text {
             background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: -0.3px;
         }
@@ -184,6 +187,7 @@
             color: #0f172a;
             display: -webkit-box;
             -webkit-line-clamp: 2;
+            line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
@@ -225,9 +229,17 @@
             font-size: 0.82rem;
         }
 
-        .stat-item.views { color: #0284c7; }
-        .stat-item.likes { color: #e11d48; }
-        .stat-item.shares { color: #603CD8; }
+        .stat-item.views {
+            color: #0284c7;
+        }
+
+        .stat-item.likes {
+            color: #e11d48;
+        }
+
+        .stat-item.shares {
+            color: #603CD8;
+        }
 
         /* Modal Design */
         .modal-content {
@@ -254,7 +266,8 @@
             padding: 26px;
         }
 
-        .form-control, .form-select {
+        .form-control,
+        .form-select {
             border-radius: 10px;
             padding: 10px 14px;
             border: 1.5px solid #e2e8f0;
@@ -264,7 +277,8 @@
             transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
 
-        .form-control:focus, .form-select:focus {
+        .form-control:focus,
+        .form-select:focus {
             background: #ffffff;
             border-color: #603CD8;
             box-shadow: 0 0 0 3px rgba(96, 60, 216, 0.12);
@@ -279,247 +293,283 @@
         }
     </style>
 </head>
+
 <body>
 
-<nav class="navbar-custom">
-  <div class="container d-flex justify-content-between align-items-center">
-    <a href="/contributor/dashboard-page" class="brand-logo">
-        <img src="/assets/images/logo/miki_logo.png" alt="Miki" style="width: 34px; height: 34px; object-fit: contain;" onerror="this.style.display='none'">
-        <span class="brand-logo-text">Miki</span>
-        <span class="studio-pill">Contributor Studio</span>
-    </a>
-    <button class="btn btn-logout" onclick="logout()">
-        <i data-feather="log-out" style="width: 15px; height: 15px;"></i> Logout
-    </button>
-  </div>
-</nav>
-
-<div class="container pb-5">
-    <div class="workspace-banner">
-        <div>
-            <h2>My Workspace</h2>
-            <p>Create, manage, and monitor your educational posts on Miki Social.</p>
-        </div>
-        <button class="btn btn-banner-create" data-bs-toggle="modal" data-bs-target="#addContentModal">
-            <i data-feather="plus-circle" style="width: 18px; height: 18px; color: #603CD8;"></i> Create Post
-        </button>
-    </div>
-
-    <div class="row g-4" id="contentGrid">
-        <!-- Loaded via JS -->
-    </div>
-</div>
-
-<!-- Add Content Modal -->
-<div class="modal fade" id="addContentModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Draft New Post</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="addContentForm">
-            <div class="mb-3">
-                <label class="form-label">Post Title</label>
-                <input type="text" id="contentTitle" class="form-control" placeholder="Catchy title for the students..." required>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Article Body / Description</label>
-                <textarea id="contentDescription" class="form-control" rows="5" placeholder="Share your knowledge..." required></textarea>
-            </div>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Format</label>
-                    <select id="mediaType" class="form-select">
-                        <option value="text">Text Article</option>
-                        <option value="image">Image Gallery</option>
-                        <option value="video">Video Lesson</option>
-                    </select>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Media URL</label>
-                    <input type="url" id="mediaUrl" class="form-control" placeholder="Optional (e.g. YouTube Link)">
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-4 mb-4">
-                    <label class="form-label">Target Age</label>
-                    <input type="text" id="targetAge" class="form-control" placeholder="e.g. 10-15">
-                </div>
-                <div class="col-md-4 mb-4">
-                    <label class="form-label">Target Class</label>
-                    <input type="text" id="targetClass" class="form-control" placeholder="e.g. 8">
-                </div>
-                <div class="col-md-4 mb-4">
-                    <label class="form-label">Topic / Skill Tag</label>
-                    <select id="skillTags" class="form-select" required>
-                        <option value="" disabled selected>Select a relevant topic</option>
-                        <option value="Science">Science</option>
-                        <option value="Mathematics">Mathematics</option>
-                        <option value="English">English</option>
-                        <option value="Coding">Coding / Computer Science</option>
-                        <option value="Art">Art & Design</option>
-                        <option value="Music">Music</option>
-                        <option value="Logical Reasoning">Logical Reasoning</option>
-                        <option value="General Knowledge">General Knowledge</option>
-                        <option value="History">History</option>
-                        <option value="Geography">Geography</option>
-                        <option value="Astronomy">Astronomy</option>
-                        <option value="Robotics">Robotics</option>
-                    </select>
-                </div>
-            </div>
-            <button type="submit" class="btn btn-primary-gradient w-100 justify-content-center" style="padding: 13px; font-size: 1rem;">
-                Publish to Feed
+    <nav class="navbar-custom">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="/contributor/dashboard-page" class="brand-logo">
+                <img src="/assets/images/logo/miki_logo.png" alt="Miki"
+                    style="width: 34px; height: 34px; object-fit: contain;" onerror="this.style.display='none'">
+                <span class="brand-logo-text">Miki</span>
+                <span class="studio-pill">Contributor Studio</span>
+            </a>
+            <button class="btn btn-logout" onclick="logout()">
+                <i data-feather="log-out" style="width: 15px; height: 15px;"></i> Logout
             </button>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Delete Confirmation Modal (HTML Popup) -->
-<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-sm">
-    <div class="modal-content">
-      <div class="modal-header" style="padding: 14px 20px;">
-        <h6 class="modal-title d-flex align-items-center gap-2 mb-0">
-          <i data-feather="trash-2" style="width: 16px; height: 16px;"></i> Delete Post
-        </h6>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body text-center" style="padding: 22px 20px;">
-        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 52px; height: 52px; background: rgba(239, 68, 68, 0.12); color: #ef4444;">
-          <i data-feather="alert-triangle" style="width: 24px; height: 24px;"></i>
         </div>
-        <h6 class="fw-bold mb-1" style="color: #0f172a;">Delete this post?</h6>
-        <p class="text-muted small mb-4">This action cannot be undone.</p>
-        <div class="d-flex justify-content-center gap-2">
-          <button type="button" class="btn btn-light btn-sm px-3 fw-semibold" data-bs-dismiss="modal" style="border-radius: 8px; border: 1px solid #e2e8f0;">Cancel</button>
-          <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-sm px-3 fw-semibold" onclick="confirmDeleteContent()" style="border-radius: 8px;">Delete</button>
+    </nav>
+
+    <div class="container pb-5">
+        <div class="workspace-banner">
+            <div>
+                <h2 id="workspaceTitle">My Workspace</h2>
+                <p>Create, manage, and monitor your educational posts on Miki Social.</p>
+            </div>
+            <button class="btn btn-banner-create" data-bs-toggle="modal" data-bs-target="#addContentModal">
+                <i data-feather="plus-circle" style="width: 18px; height: 18px; color: #603CD8;"></i> Create Post
+            </button>
         </div>
-      </div>
+
+        <div class="row g-4" id="contentGrid">
+            <!-- Loaded via JS -->
+        </div>
     </div>
-  </div>
-</div>
 
-<!-- HTML Toast Popup -->
-<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
-  <div id="studioToast" class="toast align-items-center border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true" style="border-radius: 12px; overflow: hidden;">
-    <div class="d-flex">
-      <div class="toast-body fw-semibold d-flex align-items-center gap-2" id="studioToastBody"></div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    <!-- Add Content Modal -->
+    <div class="modal fade" id="addContentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Draft New Post</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addContentForm">
+                        <div class="mb-3">
+                            <label class="form-label">Post Title</label>
+                            <input type="text" id="contentTitle" class="form-control"
+                                placeholder="Catchy title for the students..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Article Body / Description</label>
+                            <textarea id="contentDescription" class="form-control" rows="5"
+                                placeholder="Share your knowledge..." required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Format</label>
+                                <select id="mediaType" class="form-select">
+                                    <option value="text">Text Article</option>
+                                    <option value="image">Image Gallery</option>
+                                    <option value="video">Video Lesson</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Media URL</label>
+                                <input type="url" id="mediaUrl" class="form-control"
+                                    placeholder="Optional (e.g. YouTube Link)">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-4">
+                                <label class="form-label">Target Age</label>
+                                <input type="text" id="targetAge" class="form-control" placeholder="e.g. 10-15">
+                            </div>
+                            <div class="col-md-4 mb-4">
+                                <label class="form-label">Target Class</label>
+                                <input type="text" id="targetClass" class="form-control" placeholder="e.g. 8">
+                            </div>
+                            <div class="col-md-4 mb-4">
+                                <label class="form-label">Topic / Skill Tag</label>
+                                <select id="skillTags" class="form-select" required>
+                                    <option value="" disabled selected>Select a relevant topic</option>
+                                    <option value="Science">Science</option>
+                                    <option value="Mathematics">Mathematics</option>
+                                    <option value="English">English</option>
+                                    <option value="Coding">Coding / Computer Science</option>
+                                    <option value="Art">Art & Design</option>
+                                    <option value="Music">Music</option>
+                                    <option value="Logical Reasoning">Logical Reasoning</option>
+                                    <option value="General Knowledge">General Knowledge</option>
+                                    <option value="History">History</option>
+                                    <option value="Geography">Geography</option>
+                                    <option value="Astronomy">Astronomy</option>
+                                    <option value="Robotics">Robotics</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary-gradient w-100 justify-content-center"
+                            style="padding: 13px; font-size: 1rem;">
+                            Publish to Feed
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    feather.replace();
+    <!-- Delete Confirmation Modal (HTML Popup) -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header" style="padding: 14px 20px;">
+                    <h6 class="modal-title d-flex align-items-center gap-2 mb-0">
+                        <i data-feather="trash-2" style="width: 16px; height: 16px;"></i> Delete Post
+                    </h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center" style="padding: 22px 20px;">
+                    <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
+                        style="width: 52px; height: 52px; background: rgba(239, 68, 68, 0.12); color: #ef4444;">
+                        <i data-feather="alert-triangle" style="width: 24px; height: 24px;"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1" style="color: #0f172a;">Delete this post?</h6>
+                    <p class="text-muted small mb-4">This action cannot be undone.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-light btn-sm px-3 fw-semibold" data-bs-dismiss="modal"
+                            style="border-radius: 8px; border: 1px solid #e2e8f0;">Cancel</button>
+                        <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-sm px-3 fw-semibold"
+                            onclick="confirmDeleteContent()" style="border-radius: 8px;">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    const API_BASE = window.location.origin;
-    const contributorId = localStorage.getItem("contributor_id");
+    <!-- HTML Toast Popup -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+        <div id="studioToast" class="toast align-items-center border-0 shadow-lg" role="alert" aria-live="assertive"
+            aria-atomic="true" style="border-radius: 12px; overflow: hidden;">
+            <div class="d-flex">
+                <div class="toast-body fw-semibold d-flex align-items-center gap-2" id="studioToastBody"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
 
-    if (!contributorId) {
-        window.location.href = "/contributor/login-page";
-    }
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        feather.replace();
 
-    let currentSkip = 0;
-    const LIMIT = 12;
-    let currentEditId = null;
-    let pendingDeleteId = null;
+        const API_BASE = window.location.origin;
+        const contributorId = localStorage.getItem("contributor_id");
 
-    function showPopup(message, type = "success") {
-        const toastEl = document.getElementById("studioToast");
-        const bodyEl = document.getElementById("studioToastBody");
-        toastEl.className = `toast align-items-center text-white border-0 shadow-lg ${type === "error" ? "bg-danger" : "bg-success"}`;
-        bodyEl.textContent = message;
-        bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3500 }).show();
-    }
+        if (!contributorId) {
+            window.location.href = "/contributor/login-page";
+        }
+        let contributorName = localStorage.getItem("contributor_name") || "Contributor";
 
-    document.addEventListener("DOMContentLoaded", () => {
-        loadContent(true);
+        let currentSkip = 0;
+        const LIMIT = 12;
+        let currentEditId = null;
+        let pendingDeleteId = null;
 
-        document.getElementById("addContentModal").addEventListener("hidden.bs.modal", () => {
-            document.getElementById("addContentForm").reset();
-            currentEditId = null;
-            document.querySelector("#addContentModal .modal-title").textContent = "Draft New Post";
-            document.querySelector("#addContentForm button[type=submit]").textContent = "Publish to Feed";
-        });
-
-        document.getElementById("addContentForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-
-            const selectedTag = document.getElementById("skillTags").value;
-            const skill_tags = selectedTag ? [selectedTag] : [];
-
-            const payload = {
-                title: document.getElementById("contentTitle").value,
-                description: document.getElementById("contentDescription").value,
-                media_type: document.getElementById("mediaType").value,
-                media_url: document.getElementById("mediaUrl").value || null,
-                target_age_group: document.getElementById("targetAge").value || null,
-                target_class: document.getElementById("targetClass").value || null,
-                skill_tags: skill_tags
-            };
-
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            const origText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
-
-            try {
-                let res;
-                if (currentEditId) {
-                    res = await fetch(`${API_BASE}/contributor/content/${currentEditId}?contributor_id=${contributorId}`, {
-                        method: "PUT",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload)
-                    });
-                } else {
-                    res = await fetch(`${API_BASE}/contributor/content?contributor_id=${contributorId}`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload)
-                    });
-                }
-
-                if (res.ok) {
-                    bootstrap.Modal.getInstance(document.getElementById("addContentModal")).hide();
-                    showPopup(currentEditId ? "Post updated successfully!" : "Post published successfully!", "success");
-                    loadContent(true);
-                } else {
-                    const err = await res.json();
-                    showPopup(err.detail || "Failed to save post", "error");
-                }
-            } catch (err) {
-                console.error(err);
-                showPopup("An error occurred while saving the post.", "error");
-            } finally {
-                submitBtn.innerHTML = origText;
-            }
-        });
-    });
-
-    async function loadContent(reset = false) {
-        const grid = document.getElementById("contentGrid");
-        if (reset) {
-            currentSkip = 0;
-            grid.innerHTML = '<div class="text-center py-5 w-100" id="loadingSpinner"><div class="spinner-border" style="color: #603CD8;"></div></div>';
-        } else {
-            const loadBtn = document.getElementById("loadMoreBtn");
-            if (loadBtn) loadBtn.remove();
-            grid.insertAdjacentHTML('beforeend', '<div class="text-center py-3 w-100" id="loadingSpinner"><div class="spinner-border spinner-border-sm" style="color: #603CD8;"></div></div>');
+        function showPopup(message, type = "success") {
+            const toastEl = document.getElementById("studioToast");
+            const bodyEl = document.getElementById("studioToastBody");
+            toastEl.className = `toast align-items-center text-white border-0 shadow-lg ${type === "error" ? "bg-danger" : "bg-success"}`;
+            bodyEl.textContent = message;
+            bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3500 }).show();
         }
 
-        try {
-            const res = await fetch(`${API_BASE}/contributor/content?contributor_id=${contributorId}&skip=${currentSkip}&limit=${LIMIT}`);
-            const contents = await res.json();
+        document.addEventListener("DOMContentLoaded", () => {
+            if (contributorName && contributorName !== "Contributor") {
+                document.getElementById("workspaceTitle").textContent = contributorName;
+            }
+            loadContributorProfile();
+            loadContent(true);
 
-            document.getElementById("loadingSpinner")?.remove();
+            document.getElementById("addContentModal").addEventListener("hidden.bs.modal", () => {
+                document.getElementById("addContentForm").reset();
+                currentEditId = null;
+                document.querySelector("#addContentModal .modal-title").textContent = "Draft New Post";
+                document.querySelector("#addContentForm button[type=submit]").textContent = "Publish to Feed";
+            });
 
-            if (reset && contents.length === 0) {
-                grid.innerHTML = `
+            document.getElementById("addContentForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const selectedTag = document.getElementById("skillTags").value;
+                const skill_tags = selectedTag ? [selectedTag] : [];
+
+                const payload = {
+                    title: document.getElementById("contentTitle").value,
+                    description: document.getElementById("contentDescription").value,
+                    media_type: document.getElementById("mediaType").value,
+                    media_url: document.getElementById("mediaUrl").value || null,
+                    target_age_group: document.getElementById("targetAge").value || null,
+                    target_class: document.getElementById("targetClass").value || null,
+                    skill_tags: skill_tags
+                };
+
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const origText = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
+
+                try {
+                    let res;
+                    if (currentEditId) {
+                        res = await fetch(`${API_BASE}/contributor/content/${currentEditId}?contributor_id=${contributorId}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                        });
+                    } else {
+                        res = await fetch(`${API_BASE}/contributor/content?contributor_id=${contributorId}`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                        });
+                    }
+
+                    if (res.ok) {
+                        bootstrap.Modal.getInstance(document.getElementById("addContentModal")).hide();
+                        showPopup(currentEditId ? "Post updated successfully!" : "Post published successfully!", "success");
+                        loadContent(true);
+                    } else {
+                        const err = await res.json();
+                        showPopup(err.detail || "Failed to save post", "error");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showPopup("An error occurred while saving the post.", "error");
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origText;
+                }
+            });
+        });
+
+        async function loadContributorProfile() {
+            try {
+                const res = await fetch(`${API_BASE}/contributor/profile?contributor_id=${contributorId}`);
+                if (res.ok) {
+                    const profile = await res.json();
+                    if (profile.name) {
+                        contributorName = profile.name;
+                        localStorage.setItem("contributor_name", profile.name);
+                        document.getElementById("workspaceTitle").textContent = profile.name;
+                    }
+                }
+            } catch (err) {
+                console.warn("Could not load contributor profile", err);
+            }
+        }
+
+        async function loadContent(reset = false) {
+            const grid = document.getElementById("contentGrid");
+            if (reset) {
+                currentSkip = 0;
+                grid.innerHTML = '<div class="text-center py-5 w-100" id="loadingSpinner"><div class="spinner-border" style="color: #603CD8;"></div></div>';
+            } else {
+                const loadBtn = document.getElementById("loadMoreBtn");
+                if (loadBtn) loadBtn.remove();
+                grid.insertAdjacentHTML('beforeend', '<div class="text-center py-3 w-100" id="loadingSpinner"><div class="spinner-border spinner-border-sm" style="color: #603CD8;"></div></div>');
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/contributor/content?contributor_id=${contributorId}&skip=${currentSkip}&limit=${LIMIT}`);
+                const contents = await res.json();
+
+                document.getElementById("loadingSpinner")?.remove();
+
+                if (reset && contents.length === 0) {
+                    grid.innerHTML = `
                 <div class="col-12 text-center py-4">
                     <div style="background: #ffffff; border: 1.5px solid #eef2f6; border-radius: 18px; padding: 48px; box-shadow: 0 4px 20px rgba(15,23,42,0.04);">
                         <i data-feather="inbox" style="width: 56px; height: 56px; color: #94a3b8; margin-bottom: 16px;"></i>
@@ -527,48 +577,62 @@
                         <p style="color: #64748b; margin-bottom: 0;">You haven't published any content yet. Click "Create Post" to share your knowledge.</p>
                     </div>
                 </div>`;
-                feather.replace();
-                return;
-            }
-
-            if (reset) grid.innerHTML = '';
-
-            contents.forEach(c => {
-                const col = document.createElement('div');
-                col.className = 'col-md-4';
-
-                const card = document.createElement('div');
-                card.className = 'content-card';
-                card.style.position = 'relative';
-
-                if (c.media_type === 'image' && c.media_url) {
-                    const img = document.createElement('img');
-                    img.src = c.media_url;
-                    img.alt = c.title || "Content Image";
-                    img.style.cssText = "width:100%; height:150px; object-fit:cover; border-radius:12px; margin-bottom:14px;";
-                    img.onerror = () => img.style.display = 'none';
-                    card.appendChild(img);
-                } else if (c.media_type === 'video' && c.media_url) {
-                    const vidDiv = document.createElement('div');
-                    vidDiv.style.cssText = "background:linear-gradient(135deg, rgba(196,78,204,0.12), rgba(96,60,216,0.12)); border-radius:12px; height:84px; display:flex; align-items:center; justify-content:center; margin-bottom:14px;";
-                    vidDiv.innerHTML = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 24 24' fill='none' stroke='#603CD8' stroke-width='2'><polygon points='5 3 19 12 5 21 5 3'></polygon></svg>`;
-                    card.appendChild(vidDiv);
+                    feather.replace();
+                    return;
                 }
 
-                const title = document.createElement('h5');
-                title.className = 'card-title';
-                title.textContent = c.title;
-                card.appendChild(title);
+                if (reset) grid.innerHTML = '';
 
-                const desc = document.createElement('p');
-                desc.className = 'card-text';
-                desc.style.cssText = "display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;";
-                desc.textContent = c.description;
-                card.appendChild(desc);
+                contents.forEach(c => {
+                    const col = document.createElement('div');
+                    col.className = 'col-md-4';
 
-                const infoRow = document.createElement('div');
-                infoRow.className = 'd-flex justify-content-between align-items-center mb-3';
-                infoRow.innerHTML = `
+                    const card = document.createElement('div');
+                    card.className = 'content-card';
+                    card.style.position = 'relative';
+
+                    if (c.media_type === 'image' && c.media_url) {
+                        const img = document.createElement('img');
+                        img.src = c.media_url;
+                        img.alt = c.title || "Content Image";
+                        img.style.cssText = "width:100%; height:150px; object-fit:cover; border-radius:12px; margin-bottom:14px;";
+                        img.onerror = () => img.style.display = 'none';
+                        card.appendChild(img);
+                    } else if (c.media_type === 'video' && c.media_url) {
+                        const vidDiv = document.createElement('div');
+                        vidDiv.style.cssText = "background:linear-gradient(135deg, rgba(196,78,204,0.12), rgba(96,60,216,0.12)); border-radius:12px; height:84px; display:flex; align-items:center; justify-content:center; margin-bottom:14px;";
+                        vidDiv.innerHTML = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 24 24' fill='none' stroke='#603CD8' stroke-width='2'><polygon points='5 3 19 12 5 21 5 3'></polygon></svg>`;
+                        card.appendChild(vidDiv);
+                    }
+
+                    const title = document.createElement('h5');
+                    title.className = 'card-title';
+                    title.textContent = c.title;
+                    card.appendChild(title);
+
+                    const desc = document.createElement('p');
+                    desc.className = 'card-text';
+                    desc.style.cssText = "display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;";
+                    desc.textContent = c.description;
+                    card.appendChild(desc);
+
+                    const authorLine = document.createElement('div');
+                    authorLine.className = 'd-flex align-items-center gap-2 mb-2';
+                    const resolvedAuthor = c.contributor_name || contributorName || 'Contributor';
+                    const avatarBadge = document.createElement('span');
+                    avatarBadge.className = 'd-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold';
+                    avatarBadge.style.cssText = 'width:22px;height:22px;font-size:0.7rem;background:linear-gradient(135deg,#C44ECC,#603CD8);flex-shrink:0;';
+                    avatarBadge.textContent = resolvedAuthor.charAt(0).toUpperCase();
+                    const authorNameSpan = document.createElement('span');
+                    authorNameSpan.style.cssText = 'font-size:0.8rem;font-weight:600;color:#475569;';
+                    authorNameSpan.textContent = resolvedAuthor;
+                    authorLine.appendChild(avatarBadge);
+                    authorLine.appendChild(authorNameSpan);
+                    card.appendChild(authorLine);
+
+                    const infoRow = document.createElement('div');
+                    infoRow.className = 'd-flex justify-content-between align-items-center mb-3';
+                    infoRow.innerHTML = `
                     <span style="font-size: 0.78rem; font-weight: 700; color: #C44ECC;">
                         <svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' style='margin-right:4px;vertical-align:middle;'><rect x='3' y='3' width='18' height='18' rx='2' ry='2'></rect><circle cx='8.5' cy='8.5' r='1.5'></circle><polyline points='21 15 16 10 5 21'></polyline></svg>
                         ${(c.media_type || '').toUpperCase()}
@@ -578,42 +642,42 @@
                         Class ${c.target_class || 'All'}
                     </span>
                 `;
-                card.appendChild(infoRow);
+                    card.appendChild(infoRow);
 
-                const tagsDiv = document.createElement('div');
-                tagsDiv.style.marginBottom = "auto";
-                if (c.skill_tags) {
-                    c.skill_tags.forEach(t => {
-                        const tagSpan = document.createElement('span');
-                        tagSpan.className = 'tag-pill';
-                        tagSpan.textContent = t;
-                        tagsDiv.appendChild(tagSpan);
-                    });
-                }
-                card.appendChild(tagsDiv);
+                    const tagsDiv = document.createElement('div');
+                    tagsDiv.style.marginBottom = "auto";
+                    if (c.skill_tags) {
+                        c.skill_tags.forEach(t => {
+                            const tagSpan = document.createElement('span');
+                            tagSpan.className = 'tag-pill';
+                            tagSpan.textContent = t;
+                            tagsDiv.appendChild(tagSpan);
+                        });
+                    }
+                    card.appendChild(tagsDiv);
 
-                const actionRow = document.createElement('div');
-                actionRow.className = 'd-flex justify-content-end gap-2 mt-3';
+                    const actionRow = document.createElement('div');
+                    actionRow.className = 'd-flex justify-content-end gap-2 mt-3';
 
-                const editBtn = document.createElement('button');
-                editBtn.className = 'btn btn-sm d-flex align-items-center justify-content-center';
-                editBtn.style.cssText = 'padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(96,60,216,0.28); color: #603CD8; background: rgba(96,60,216,0.06);';
-                editBtn.innerHTML = '<i data-feather="edit-2" style="width: 14px; height: 14px;"></i>';
-                editBtn.onclick = () => editContent(c);
-                actionRow.appendChild(editBtn);
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn btn-sm d-flex align-items-center justify-content-center';
+                    editBtn.style.cssText = 'padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(96,60,216,0.28); color: #603CD8; background: rgba(96,60,216,0.06);';
+                    editBtn.innerHTML = '<i data-feather="edit-2" style="width: 14px; height: 14px;"></i>';
+                    editBtn.onclick = () => editContent(c);
+                    actionRow.appendChild(editBtn);
 
-                const delBtn = document.createElement('button');
-                delBtn.className = 'btn btn-sm d-flex align-items-center justify-content-center';
-                delBtn.style.cssText = 'padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(239,68,68,0.28); color: #ef4444; background: rgba(239,68,68,0.06);';
-                delBtn.innerHTML = '<i data-feather="trash-2" style="width: 14px; height: 14px;"></i>';
-                delBtn.onclick = () => deleteContent(c._id);
-                actionRow.appendChild(delBtn);
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'btn btn-sm d-flex align-items-center justify-content-center';
+                    delBtn.style.cssText = 'padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(239,68,68,0.28); color: #ef4444; background: rgba(239,68,68,0.06);';
+                    delBtn.innerHTML = '<i data-feather="trash-2" style="width: 14px; height: 14px;"></i>';
+                    delBtn.onclick = () => deleteContent(c._id);
+                    actionRow.appendChild(delBtn);
 
-                card.appendChild(actionRow);
+                    card.appendChild(actionRow);
 
-                const statsRow = document.createElement('div');
-                statsRow.className = 'stats-row mt-3';
-                statsRow.innerHTML = `
+                    const statsRow = document.createElement('div');
+                    statsRow.className = 'stats-row mt-3';
+                    statsRow.innerHTML = `
                     <div class="stat-item views" title="Views">
                         <svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'></path><circle cx='12' cy='12' r='3'></circle></svg> ${c.views_count || 0}
                     </div>
@@ -624,95 +688,97 @@
                         <svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='18' cy='5' r='3'></circle><circle cx='6' cy='12' r='3'></circle><circle cx='18' cy='19' r='3'></circle><line x1='8.59' y1='13.51' x2='15.42' y2='17.49'></line><line x1='15.41' y1='6.51' x2='8.59' y2='10.49'></line></svg> ${c.shares_count || 0}
                     </div>
                 `;
-                card.appendChild(statsRow);
+                    card.appendChild(statsRow);
 
-                col.appendChild(card);
-                grid.appendChild(col);
-            });
+                    col.appendChild(card);
+                    grid.appendChild(col);
+                });
 
-            feather.replace();
+                feather.replace();
 
-            if (contents.length === LIMIT) {
-                currentSkip += LIMIT;
-                const btnContainer = document.createElement('div');
-                btnContainer.className = 'col-12 text-center mt-4 mb-4';
-                btnContainer.id = 'loadMoreBtn';
-                const loadBtn = document.createElement('button');
-                loadBtn.className = 'btn px-4 py-2 rounded-pill fw-bold';
-                loadBtn.style.cssText = 'border: 1.5px solid #603CD8; color: #603CD8; background: #ffffff;';
-                loadBtn.textContent = 'Load More';
-                loadBtn.onclick = () => loadContent(false);
-                btnContainer.appendChild(loadBtn);
-                grid.appendChild(btnContainer);
+                if (contents.length === LIMIT) {
+                    currentSkip += LIMIT;
+                    const btnContainer = document.createElement('div');
+                    btnContainer.className = 'col-12 text-center mt-4 mb-4';
+                    btnContainer.id = 'loadMoreBtn';
+                    const loadBtn = document.createElement('button');
+                    loadBtn.className = 'btn px-4 py-2 rounded-pill fw-bold';
+                    loadBtn.style.cssText = 'border: 1.5px solid #603CD8; color: #603CD8; background: #ffffff;';
+                    loadBtn.textContent = 'Load More';
+                    loadBtn.onclick = () => loadContent(false);
+                    btnContainer.appendChild(loadBtn);
+                    grid.appendChild(btnContainer);
+                }
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById("loadingSpinner")?.remove();
+                if (reset) grid.innerHTML = '<div class="text-center py-5 w-100 text-danger">Error loading content</div>';
             }
-
-        } catch (err) {
-            console.error(err);
-            document.getElementById("loadingSpinner")?.remove();
-            if (reset) grid.innerHTML = '<div class="text-center py-5 w-100 text-danger">Error loading content</div>';
         }
-    }
 
-    function editContent(c) {
-        currentEditId = c._id;
-        document.getElementById("contentTitle").value = c.title;
-        document.getElementById("contentDescription").value = c.description;
-        document.getElementById("mediaType").value = c.media_type;
-        document.getElementById("mediaUrl").value = c.media_url || "";
-        document.getElementById("targetAge").value = c.target_age_group || "";
-        document.getElementById("targetClass").value = c.target_class || "";
-        document.getElementById("skillTags").value = (c.skill_tags && c.skill_tags.length > 0) ? c.skill_tags[0] : "";
+        function editContent(c) {
+            currentEditId = c._id;
+            document.getElementById("contentTitle").value = c.title;
+            document.getElementById("contentDescription").value = c.description;
+            document.getElementById("mediaType").value = c.media_type;
+            document.getElementById("mediaUrl").value = c.media_url || "";
+            document.getElementById("targetAge").value = c.target_age_group || "";
+            document.getElementById("targetClass").value = c.target_class || "";
+            document.getElementById("skillTags").value = (c.skill_tags && c.skill_tags.length > 0) ? c.skill_tags[0] : "";
 
-        document.querySelector("#addContentModal .modal-title").textContent = "Edit Post";
-        document.querySelector("#addContentForm button[type=submit]").textContent = "Update Content";
+            document.querySelector("#addContentModal .modal-title").textContent = "Edit Post";
+            document.querySelector("#addContentForm button[type=submit]").textContent = "Update Content";
 
-        const modal = new bootstrap.Modal(document.getElementById("addContentModal"));
-        modal.show();
-    }
+            const modal = new bootstrap.Modal(document.getElementById("addContentModal"));
+            modal.show();
+        }
 
-    function deleteContent(id) {
-        pendingDeleteId = id;
-        bootstrap.Modal.getOrCreateInstance(document.getElementById("deleteConfirmModal")).show();
-    }
+        function deleteContent(id) {
+            pendingDeleteId = id;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById("deleteConfirmModal")).show();
+        }
 
-    async function confirmDeleteContent() {
-        if (!pendingDeleteId) return;
-        const btn = document.getElementById("confirmDeleteBtn");
-        const origHtml = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        async function confirmDeleteContent() {
+            if (!pendingDeleteId) return;
+            const btn = document.getElementById("confirmDeleteBtn");
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
 
-        try {
-            const res = await fetch(`${API_BASE}/contributor/content/${pendingDeleteId}?contributor_id=${contributorId}`, {
-                method: "DELETE"
-            });
-            bootstrap.Modal.getInstance(document.getElementById("deleteConfirmModal"))?.hide();
-            if (res.ok) {
-                showPopup("Post deleted successfully.", "success");
-                loadContent(true);
-            } else {
-                const err = await res.json().catch(() => ({}));
-                showPopup(err.detail || "Failed to delete content", "error");
+            try {
+                const res = await fetch(`${API_BASE}/contributor/content/${pendingDeleteId}?contributor_id=${contributorId}`, {
+                    method: "DELETE"
+                });
+                bootstrap.Modal.getInstance(document.getElementById("deleteConfirmModal"))?.hide();
+                if (res.ok) {
+                    showPopup("Post deleted successfully.", "success");
+                    loadContent(true);
+                } else {
+                    const err = await res.json().catch(() => ({}));
+                    showPopup(err.detail || "Failed to delete content", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showPopup("Error deleting content", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+                pendingDeleteId = null;
             }
-        } catch(err) {
-            console.error(err);
-            showPopup("Error deleting content", "error");
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = origHtml;
-            pendingDeleteId = null;
         }
-    }
 
-    function logout() {
-        localStorage.removeItem("contributor_id");
-        document.body.style.opacity = '0';
-        document.body.style.transition = 'opacity 0.3s ease';
-        setTimeout(() => {
-            window.location.href = "/contributor/login-page";
-        }, 300);
-    }
-</script>
+        function logout() {
+            localStorage.removeItem("contributor_id");
+            localStorage.removeItem("contributor_name");
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => {
+                window.location.href = "/contributor/login-page";
+            }, 300);
+        }
+    </script>
 
 </body>
+
 </html>

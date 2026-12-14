@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, Depends
+from bson import ObjectId
 from app.core.database import db
 from app.models.social_models import ContributorCreate, ContributorInDB
 from app.utils.admin_auth import get_password_hash, require_permission
@@ -39,12 +40,58 @@ async def list_all_content(current_admin: dict = Depends(require_permission("Soc
     cursor = db.social_content.find().sort("created_at", -1)
     contents = await cursor.to_list(length=200)
     
-    # Optional: fetch contributor names for each content piece
-    contributor_ids = list(set([c["contributor_id"] for c in contents if "contributor_id" in c]))
-    contributors = await db.contributors.find({"_id": {"$in": contributor_ids}}).to_list(length=None)
-    contributor_map = {c["_id"]: c["name"] for c in contributors}
+    # Fetch contributor names handling both ObjectId and string _id formats
+    raw_ids = list({str(c["contributor_id"]).strip() for c in contents if c.get("contributor_id")})
+    id_candidates = []
+    for cid in raw_ids:
+        id_candidates.append(cid)
+        if ObjectId.is_valid(cid):
+            id_candidates.append(ObjectId(cid))
+
+    contributors = (
+        await db.contributors.find({"_id": {"$in": id_candidates}}).to_list(length=None)
+        if id_candidates
+        else []
+    )
+    contributor_map = {
+        str(c["_id"]): (c.get("name") or c.get("username") or "Unknown")
+        for c in contributors
+    }
     
     for c in contents:
-        c["contributor_name"] = contributor_map.get(c.get("contributor_id"), "Unknown")
+        if "_id" in c:
+            c["_id"] = str(c["_id"])
+        cid_str = str(c.get("contributor_id") or "").strip()
+        c["contributor_name"] = contributor_map.get(cid_str, "Unknown")
         
     return contents
+
+
+@router.delete("/contributors/{contributor_id}")
+async def delete_contributor(
+    contributor_id: str,
+    current_admin: dict = Depends(require_permission("Social Content & Contributors", "delete")),
+):
+    """Delete a contributor and all social content posts created by them."""
+    id_candidates = [contributor_id]
+    if ObjectId.is_valid(contributor_id):
+        id_candidates.append(ObjectId(contributor_id))
+
+    contributor = await db.contributors.find_one({"_id": {"$in": id_candidates}})
+    if not contributor:
+        raise HTTPException(status_code=404, detail="Contributor not found")
+
+    str_id = str(contributor["_id"])
+    post_id_candidates = list({str_id, contributor_id})
+    if ObjectId.is_valid(str_id):
+        post_id_candidates.append(ObjectId(str_id))
+
+    await db.contributors.delete_one({"_id": contributor["_id"]})
+    del_posts_res = await db.social_content.delete_many({"contributor_id": {"$in": post_id_candidates}})
+
+    return {
+        "status": "success",
+        "message": "Contributor and their posts deleted successfully",
+        "contributor_id": str_id,
+        "deleted_posts_count": del_posts_res.deleted_count,
+    }

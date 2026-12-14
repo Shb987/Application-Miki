@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, Depends, Request
+import re
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -47,7 +48,11 @@ async def login(credentials: ContributorLogin):
     
     # In a real app, generate a JWT token here.
     # For now, returning the _id to simulate session token.
-    return {"message": "Login successful", "contributor_id": str(contributor["_id"])}
+    return {
+        "message": "Login successful",
+        "contributor_id": str(contributor["_id"]),
+        "contributor_name": contributor.get("name") or contributor.get("username") or "Contributor",
+    }
 
 @router.post("/content", response_model=SocialContentInDB)
 async def create_content(content: SocialContentCreate, contributor_id: str):
@@ -55,9 +60,24 @@ async def create_content(content: SocialContentCreate, contributor_id: str):
     contributor = await _find_contributor(contributor_id)
     if not contributor:
         raise HTTPException(status_code=404, detail="Contributor not found")
+
+    clean_title = (content.title or "").strip()
+    if not clean_title:
+        raise HTTPException(status_code=400, detail="Post title is required")
+
+    duplicate = await db.social_content.find_one({
+        "title": {"$regex": f"^{re.escape(clean_title)}$", "$options": "i"}
+    })
+    if duplicate:
+        raise HTTPException(
+            status_code=409,
+            detail="A post with this title already exists. Duplicate posts are not allowed."
+        )
         
+    content_data = content.model_dump()
+    content_data["title"] = clean_title
     content_db = SocialContentInDB(
-        **content.model_dump(),
+        **content_data,
         contributor_id=str(contributor["_id"])
     )
     
@@ -69,12 +89,32 @@ async def create_content(content: SocialContentCreate, contributor_id: str):
     content_dict["_id"] = str(result.inserted_id)
     return content_dict
 
-@router.get("/content", response_model=list[SocialContentInDB])
+@router.get("/profile")
+async def get_contributor_profile(contributor_id: str):
+    contributor = await _find_contributor(contributor_id)
+    if not contributor:
+        raise HTTPException(status_code=404, detail="Contributor not found")
+    return {
+        "contributor_id": str(contributor["_id"]),
+        "name": contributor.get("name") or contributor.get("username") or "Contributor",
+        "username": contributor.get("username", ""),
+    }
+
+@router.get("/content")
 async def list_contributor_content(contributor_id: str, skip: int = 0, limit: int = 20):
+    contributor = await _find_contributor(contributor_id)
+    contributor_name = (
+        (contributor.get("name") or contributor.get("username"))
+        if contributor
+        else None
+    ) or "Contributor"
+
     cursor = db.social_content.find({"contributor_id": _contributor_id_filter(contributor_id)}).sort("created_at", -1).skip(skip).limit(limit)
     contents = await cursor.to_list(length=limit)
     for c in contents:
         c["_id"] = str(c["_id"])
+        c["contributor_id"] = str(c.get("contributor_id", ""))
+        c["contributor_name"] = contributor_name
     return contents
 
 @router.put("/content/{content_id}", response_model=SocialContentInDB)
@@ -94,7 +134,22 @@ async def update_content(content_id: str, content: SocialContentCreate, contribu
     if not existing:
         raise HTTPException(status_code=404, detail="Content not found or unauthorized")
 
+    clean_title = (content.title or "").strip()
+    if not clean_title:
+        raise HTTPException(status_code=400, detail="Post title is required")
+
+    duplicate = await db.social_content.find_one({
+        "_id": {"$ne": obj_id},
+        "title": {"$regex": f"^{re.escape(clean_title)}$", "$options": "i"}
+    })
+    if duplicate:
+        raise HTTPException(
+            status_code=409,
+            detail="A post with this title already exists. Duplicate posts are not allowed."
+        )
+
     update_data = content.model_dump()
+    update_data["title"] = clean_title
     
     await db.social_content.update_one(
         {"_id": obj_id},

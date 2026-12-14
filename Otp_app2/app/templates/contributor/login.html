@@ -3,158 +3,261 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contributor Login | Miki Social</title>
-    <!-- Bootstrap CSS -->
+    <title>Miki - Contributor Login</title>
+    <link rel="icon" href="/assets/images/miki_favicon.svg" type="image/svg+xml">
+    <link rel="shortcut icon" href="/assets/images/miki_favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/feather-icons"></script>
     <style>
         body {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Montserrat', sans-serif;
             margin: 0;
+            min-height: 100vh;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        .login-hero-col {
+            min-height: 100vh;
+            background:
+                radial-gradient(at 15% 20%, rgba(196, 78, 204, 0.16) 0px, transparent 50%),
+                radial-gradient(at 85% 80%, rgba(96, 60, 216, 0.16) 0px, transparent 50%),
+                linear-gradient(135deg, #fdf4ff 0%, #f3f0ff 100%);
+            padding: 40px;
+        }
+
+        .login-hero-img {
+            max-width: 520px;
+            width: 100%;
+            border-radius: 24px;
+            filter: drop-shadow(0 20px 40px rgba(96, 60, 216, 0.15));
+        }
+
+        .login-card-col {
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            /* Vibrant Animated Gradient Background */
-            background: linear-gradient(-45deg, #7366ff, #51bbfe, #bd5fff, #f73164);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
+            padding: 32px 24px;
+            background: #ffffff;
         }
 
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .login-wrapper {
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Glassmorphism Card */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 24px;
-            padding: 40px;
+        .login-main {
             width: 100%;
             max-width: 420px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
-            color: white;
-            transition: transform 0.3s ease;
+            background: #ffffff;
+            border: 1.5px solid #eef2f6;
+            border-radius: 20px;
+            padding: 36px 32px;
+            box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+            transition: opacity 0.3s ease, transform 0.3s ease;
         }
 
-        .glass-card:hover {
-            transform: translateY(-5px);
+        .miki-logo-wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            margin-bottom: 10px;
         }
 
-        .form-control {
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 12px;
-            padding: 12px 15px;
-            color: white;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
+        .miki-logo-icon {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
         }
 
-        .form-control::placeholder {
-            color: rgba(255, 255, 255, 0.7);
+        .miki-logo-text {
+            font-weight: 800;
+            font-size: 1.8rem;
+            margin: 0;
+            background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
         }
 
-        .form-control:focus {
-            background: rgba(255, 255, 255, 0.3);
-            border-color: rgba(255, 255, 255, 0.6);
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
-            color: white;
-            outline: none;
-        }
-
-        .btn-login {
-            background: linear-gradient(135deg, #ffffff, #f0f0f0);
-            color: #7366ff;
-            border: none;
-            border-radius: 12px;
-            padding: 12px;
+        .contributor-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(96, 60, 216, 0.08);
+            color: #603CD8;
+            border: 1px solid rgba(96, 60, 216, 0.18);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
             font-weight: 700;
-            font-size: 1.05rem;
+            letter-spacing: 0.4px;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.3s ease;
-            margin-top: 10px;
+            margin-bottom: 14px;
         }
 
-        .btn-login:hover {
-            transform: scale(1.03);
-            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.3);
-            color: #bd5fff;
+        .brand-tagline {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .brand-sub {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 24px;
         }
 
         .form-label {
             font-weight: 600;
-            font-size: 0.85rem;
-            letter-spacing: 0.5px;
-            margin-bottom: 8px;
-            opacity: 0.9;
+            font-size: 0.82rem;
+            color: #334155;
+            margin-bottom: 6px;
         }
 
-        .brand-icon {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 15px;
-            border-radius: 50%;
-            display: inline-flex;
-            margin-bottom: 20px;
-            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+        .input-group-text {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-right: none;
+            color: #64748b;
+            border-radius: 12px 0 0 12px;
+        }
+
+        .form-control {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 11px 14px;
+            color: #0f172a;
+            font-size: 0.92rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .input-group .form-control {
+            border-left: none;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .form-control:focus {
+            background: #ffffff;
+            border-color: #603CD8;
+            box-shadow: 0 0 0 3px rgba(96, 60, 216, 0.12);
+            color: #0f172a;
+            outline: none;
+        }
+
+        .input-group:focus-within .input-group-text {
+            background: #ffffff;
+            border-color: #603CD8;
+            color: #603CD8;
+        }
+
+        .toggle-password-btn {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-left: none;
+            color: #64748b;
+            border-radius: 0 12px 12px 0 !important;
+            padding: 0 14px;
+            cursor: pointer;
+        }
+
+        .input-group:focus-within .toggle-password-btn {
+            background: #ffffff;
+            border-color: #603CD8;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%);
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 18px rgba(96, 60, 216, 0.25);
+        }
+
+        .btn-login:hover,
+        .btn-login:focus,
+        .btn-login:active {
+            background: #603CD8 !important;
+            background-image: none !important;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(96, 60, 216, 0.35);
+            color: #ffffff !important;
         }
 
         .alert-danger {
-            background: rgba(247, 49, 100, 0.8);
-            color: white;
-            border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 0.85rem;
+            border: none;
+            border-left: 4px solid #dc3545;
+            background: #fef2f2;
+            color: #b91c1c;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
 
-<div class="container d-flex justify-content-center login-wrapper">
-    <div class="glass-card">
-        <div class="text-center">
-            <div class="brand-icon">
-                <i data-feather="monitor" style="width: 32px; height: 32px; color: white;"></i>
-            </div>
-            <h3 style="font-weight: 700; letter-spacing: 1px; margin-bottom: 5px;">MIKI STUDIO</h3>
-            <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 30px;">Contributor Portal</p>
+<div class="container-fluid p-0">
+    <div class="row m-0">
+        <div class="col-xl-7 col-lg-6 d-none d-lg-flex align-items-center justify-content-center login-hero-col">
+            <img class="img-fluid login-hero-img" src="/assets/images/Robot%20Leads%20a%20Colourful%20Learning%20Adventure.png" alt="Miki Learning Adventure">
         </div>
-        
-        <form id="loginForm">
-            <div class="mb-4">
-                <label class="form-label">USERNAME</label>
-                <div class="input-group">
-                    <span class="input-group-text" style="background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-right: none; color: white; border-radius: 12px 0 0 12px;">
-                        <i data-feather="user" style="width: 18px;"></i>
-                    </span>
-                    <input type="text" id="username" class="form-control" style="border-left: none; border-radius: 0 12px 12px 0;" placeholder="Enter your username" required>
+
+        <div class="col-xl-5 col-lg-6 col-12 login-card-col">
+            <div class="login-main" id="loginCard">
+                <div class="text-center">
+                    <a class="miki-logo-wrapper" href="/contributor/login-page">
+                        <img class="miki-logo-icon" src="/assets/images/logo/miki_logo.png" alt="Miki Logo" onerror="this.style.display='none'">
+                        <h1 class="miki-logo-text">Miki</h1>
+                    </a>
+                    <div>
+                        <span class="contributor-badge">
+                            <i data-feather="edit-3" style="width: 13px; height: 13px;"></i>
+                            Contributor Studio
+                        </span>
+                    </div>
+                    <h4 class="brand-tagline">Mentoring Intelligence for Key Insights</h4>
+                    <p class="brand-sub">Sign in to manage and publish your educational posts</p>
                 </div>
+
+                <div id="errorAlert" class="alert alert-danger mb-3 d-none text-center" role="alert"></div>
+
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label" for="username">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i data-feather="user" style="width: 17px; height: 17px;"></i>
+                            </span>
+                            <input type="text" id="username" class="form-control" placeholder="Enter your username" autocomplete="username" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="password">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i data-feather="lock" style="width: 17px; height: 17px;"></i>
+                            </span>
+                            <input type="password" id="password" class="form-control" style="border-radius: 0; border-right: none;" placeholder="Enter your password" autocomplete="current-password" required>
+                            <button type="button" class="btn toggle-password-btn" id="togglePwdBtn" aria-label="Toggle password visibility">
+                                <i data-feather="eye" style="width: 17px; height: 17px;"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-login w-100">Sign In</button>
+                </form>
             </div>
-            <div class="mb-4">
-                <label class="form-label">PASSWORD</label>
-                <div class="input-group">
-                    <span class="input-group-text" style="background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-right: none; color: white; border-radius: 12px 0 0 12px;">
-                        <i data-feather="lock" style="width: 18px;"></i>
-                    </span>
-                    <input type="password" id="password" class="form-control" style="border-left: none; border-radius: 0 12px 12px 0;" placeholder="Enter your password" required>
-                </div>
-            </div>
-            <button type="submit" class="btn btn-login w-100">Sign In</button>
-        </form>
-        
-        <div id="errorAlert" class="alert alert-danger mt-4 d-none text-center" role="alert"></div>
+        </div>
     </div>
 </div>
 
@@ -162,45 +265,56 @@
     feather.replace();
     const API_BASE = window.location.origin;
 
+    document.getElementById("togglePwdBtn").addEventListener("click", () => {
+        const pwdInput = document.getElementById("password");
+        const isPwd = pwdInput.type === "password";
+        pwdInput.type = isPwd ? "text" : "password";
+        document.getElementById("togglePwdBtn").innerHTML = `<i data-feather="${isPwd ? 'eye-off' : 'eye'}" style="width: 17px; height: 17px;"></i>`;
+        feather.replace();
+    });
+
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const username = document.getElementById("username").value;
         const password = document.getElementById("password").value;
         const errorAlert = document.getElementById("errorAlert");
-        
-        const btn = e.target.querySelector('button');
+        errorAlert.classList.add("d-none");
+
+        const btn = e.target.querySelector('button[type="submit"]');
         const origText = btn.innerText;
-        btn.innerText = "AUTHENTICATING...";
-        
+        btn.innerText = "Signing in...";
+        btn.disabled = true;
+
         try {
             const res = await fetch(`${API_BASE}/contributor/login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username, password })
             });
-            
+
             const data = await res.json();
-            
+
             if (res.ok) {
                 localStorage.setItem("contributor_id", data.contributor_id);
-                // Beautiful transition out
-                document.querySelector('.glass-card').style.transform = 'scale(0.95)';
-                document.querySelector('.glass-card').style.opacity = '0';
+                const card = document.getElementById("loginCard");
+                card.style.transform = "scale(0.97)";
+                card.style.opacity = "0";
                 setTimeout(() => {
                     window.location.href = "/contributor/dashboard-page";
-                }, 300);
+                }, 250);
             } else {
                 errorAlert.textContent = data.detail || "Login failed";
                 errorAlert.classList.remove("d-none");
                 btn.innerText = origText;
+                btn.disabled = false;
             }
         } catch (err) {
             errorAlert.textContent = "An error occurred during login.";
             errorAlert.classList.remove("d-none");
             btn.innerText = origText;
+            btn.disabled = false;
         }
     });
 </script>
-
 </body>
 </html>

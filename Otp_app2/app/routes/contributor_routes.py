@@ -24,6 +24,21 @@ class ContributorLogin(BaseModel):
     username: str
     password: str
 
+async def _find_contributor(contributor_id: str):
+    if not contributor_id:
+        return None
+    queries = [{"_id": contributor_id}]
+    if ObjectId.is_valid(contributor_id):
+        queries.append({"_id": ObjectId(contributor_id)})
+    return await db.contributors.find_one({"$or": queries})
+
+
+def _contributor_id_filter(contributor_id: str):
+    if ObjectId.is_valid(contributor_id):
+        return {"$in": [contributor_id, ObjectId(contributor_id)]}
+    return contributor_id
+
+
 @router.post("/login")
 async def login(credentials: ContributorLogin):
     contributor = await db.contributors.find_one({"username": credentials.username})
@@ -32,18 +47,18 @@ async def login(credentials: ContributorLogin):
     
     # In a real app, generate a JWT token here.
     # For now, returning the _id to simulate session token.
-    return {"message": "Login successful", "contributor_id": contributor["_id"]}
+    return {"message": "Login successful", "contributor_id": str(contributor["_id"])}
 
 @router.post("/content", response_model=SocialContentInDB)
 async def create_content(content: SocialContentCreate, contributor_id: str):
     # Verify contributor exists
-    contributor = await db.contributors.find_one({"_id": contributor_id})
+    contributor = await _find_contributor(contributor_id)
     if not contributor:
         raise HTTPException(status_code=404, detail="Contributor not found")
         
     content_db = SocialContentInDB(
         **content.model_dump(),
-        contributor_id=contributor_id
+        contributor_id=str(contributor["_id"])
     )
     
     content_dict = content_db.model_dump()
@@ -56,7 +71,7 @@ async def create_content(content: SocialContentCreate, contributor_id: str):
 
 @router.get("/content", response_model=list[SocialContentInDB])
 async def list_contributor_content(contributor_id: str, skip: int = 0, limit: int = 20):
-    cursor = db.social_content.find({"contributor_id": contributor_id}).sort("created_at", -1).skip(skip).limit(limit)
+    cursor = db.social_content.find({"contributor_id": _contributor_id_filter(contributor_id)}).sort("created_at", -1).skip(skip).limit(limit)
     contents = await cursor.to_list(length=limit)
     for c in contents:
         c["_id"] = str(c["_id"])
@@ -65,7 +80,7 @@ async def list_contributor_content(contributor_id: str, skip: int = 0, limit: in
 @router.put("/content/{content_id}", response_model=SocialContentInDB)
 async def update_content(content_id: str, content: SocialContentCreate, contributor_id: str):
     # Verify contributor exists
-    contributor = await db.contributors.find_one({"_id": contributor_id})
+    contributor = await _find_contributor(contributor_id)
     if not contributor:
         raise HTTPException(status_code=404, detail="Contributor not found")
         
@@ -75,7 +90,7 @@ async def update_content(content_id: str, content: SocialContentCreate, contribu
         raise HTTPException(status_code=400, detail="Invalid content ID format")
 
     # Check if content exists and belongs to contributor
-    existing = await db.social_content.find_one({"_id": obj_id, "contributor_id": contributor_id})
+    existing = await db.social_content.find_one({"_id": obj_id, "contributor_id": _contributor_id_filter(contributor_id)})
     if not existing:
         raise HTTPException(status_code=404, detail="Content not found or unauthorized")
 
@@ -98,7 +113,7 @@ async def delete_content(content_id: str, contributor_id: str):
         raise HTTPException(status_code=400, detail="Invalid content ID format")
 
     # Verify content belongs to contributor
-    existing = await db.social_content.find_one({"_id": obj_id, "contributor_id": contributor_id})
+    existing = await db.social_content.find_one({"_id": obj_id, "contributor_id": _contributor_id_filter(contributor_id)})
     if not existing:
         raise HTTPException(status_code=404, detail="Content not found or unauthorized")
         

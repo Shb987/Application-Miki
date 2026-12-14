@@ -74,6 +74,8 @@ async def sync_student_update_to_edusoft(
                 await db.edusoft_credentials.update_one({"_id": cred["_id"]}, {"$set": cred_patch})
 
         # Build outbound payload with MIKI + EduSoft identifiers and updated fields
+        g_name = student.get("guardian_name") or student.get("parent_name") or student.get("father_name")
+        g_phone = student.get("guardian_phone") or student.get("parent_mobile") or student.get("parent_phone")
         payload: Dict[str, Any] = {
             "student_id": sid_str,
             "edusoft_student_id": student.get("edusoft_student_id"),
@@ -85,8 +87,12 @@ async def sync_student_update_to_edusoft(
             "dob": student.get("dob"),
             "age": student.get("age"),
             "address": student.get("address"),
-            "guardian_name": student.get("guardian_name"),
-            "guardian_phone": student.get("guardian_phone"),
+            "guardian_name": g_name,
+            "parent_name": g_name,
+            "father_name": g_name,
+            "guardian_phone": g_phone,
+            "parent_phone": g_phone,
+            "father_phone": g_phone,
             "student_phone": student.get("student_phone") or student.get("mobile_number"),
             "syllabus": student.get("syllabus") or student.get("category"),
             "category": student.get("category") or student.get("syllabus"),

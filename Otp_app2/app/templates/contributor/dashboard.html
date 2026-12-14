@@ -3,109 +3,185 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Miki Studio | Dashboard</title>
-    <!-- Bootstrap CSS -->
+    <title>Miki - Contributor Studio</title>
+    <link rel="icon" href="/assets/images/miki_favicon.svg" type="image/svg+xml">
+    <link rel="shortcut icon" href="/assets/images/miki_favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/feather-icons"></script>
     <style>
         body {
-            font-family: 'Outfit', sans-serif;
-            background-color: #f4f7fe;
-            color: #2b3674;
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(at 100% 0%, rgba(196, 78, 204, 0.07) 0px, transparent 45%),
+                radial-gradient(at 10% 60%, rgba(96, 60, 216, 0.05) 0px, transparent 45%);
+            color: #1e293b;
+            min-height: 100vh;
         }
 
         /* Top Navigation */
         .navbar-custom {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
-            padding: 15px 0;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid #eef2f6;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+            padding: 14px 0;
             position: sticky;
             top: 0;
             z-index: 1000;
         }
 
         .brand-logo {
-            font-weight: 700;
-            font-size: 1.4rem;
-            color: #7366ff;
+            font-weight: 800;
+            font-size: 1.35rem;
             text-decoration: none;
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .btn-logout {
-            border: 1px solid #ff4b4b;
-            color: #ff4b4b;
-            border-radius: 20px;
-            padding: 6px 20px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-logout:hover {
-            background: #ff4b4b;
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(255, 75, 75, 0.2);
+        .brand-logo-text {
+            background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.3px;
         }
 
-        /* Main Area */
-        .page-header {
+        .studio-pill {
+            background: rgba(96, 60, 216, 0.1);
+            color: #603CD8;
+            border: 1px solid rgba(96, 60, 216, 0.2);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-logout {
+            border: 1.5px solid #ef4444;
+            color: #ef4444;
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 7px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-logout:hover {
+            background: #ef4444;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        }
+
+        /* Hero Banner */
+        .workspace-banner {
+            background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%);
+            border-radius: 20px;
+            padding: 28px 32px;
+            margin-top: 28px;
+            margin-bottom: 28px;
+            color: #ffffff;
+            box-shadow: 0 12px 32px rgba(96, 60, 216, 0.22);
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            margin-top: 40px;
-            margin-bottom: 30px;
+            gap: 16px;
         }
 
-        .btn-primary-gradient {
-            background: linear-gradient(135deg, #7366ff, #51bbfe);
-            color: white;
-            border: none;
-            border-radius: 30px;
-            padding: 10px 25px;
-            font-weight: 600;
-            box-shadow: 0 4px 15px rgba(115, 102, 255, 0.3);
-            transition: all 0.3s ease;
-            display: flex;
+        .workspace-banner h2 {
+            font-weight: 800;
+            font-size: 1.55rem;
+            margin-bottom: 4px;
+            color: #ffffff;
+        }
+
+        .workspace-banner p {
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .btn-banner-create {
+            background: #ffffff !important;
+            color: #603CD8 !important;
+            border: none !important;
+            border-radius: 12px;
+            padding: 11px 22px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+            transition: all 0.2s ease;
+            display: inline-flex;
             align-items: center;
             gap: 8px;
         }
 
-        .btn-primary-gradient:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(115, 102, 255, 0.4);
-            color: white;
+        .btn-banner-create:hover {
+            background: #f8fafc !important;
+            color: #4f2ec2 !important;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary-gradient {
+            background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%);
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(96, 60, 216, 0.25);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary-gradient:hover,
+        .btn-primary-gradient:focus,
+        .btn-primary-gradient:active {
+            background: #603CD8 !important;
+            background-image: none !important;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(96, 60, 216, 0.35);
+            color: #ffffff !important;
         }
 
         /* Content Cards */
         .content-card {
-            background: white;
-            border-radius: 20px;
-            border: none;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1.5px solid #eef2f6;
             padding: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
             height: 100%;
             display: flex;
             flex-direction: column;
         }
 
         .content-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 15px 40px rgba(115, 102, 255, 0.1);
+            transform: translateY(-4px);
+            border-color: rgba(96, 60, 216, 0.28);
+            box-shadow: 0 12px 30px rgba(96, 60, 216, 0.1);
         }
 
         .card-title {
             font-weight: 700;
-            font-size: 1.1rem;
-            margin-bottom: 10px;
-            color: #2b3674;
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            color: #0f172a;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
@@ -113,20 +189,22 @@
         }
 
         .card-text {
-            color: #a3aed1;
-            font-size: 0.9rem;
+            color: #64748b;
+            font-size: 0.87rem;
+            line-height: 1.5;
             flex-grow: 1;
         }
 
         .tag-pill {
-            background: rgba(115, 102, 255, 0.1);
-            color: #7366ff;
-            border-radius: 20px;
-            padding: 4px 12px;
-            font-size: 0.75rem;
+            background: rgba(96, 60, 216, 0.09);
+            color: #603CD8;
+            border: 1px solid rgba(96, 60, 216, 0.15);
+            border-radius: 999px;
+            padding: 3px 11px;
+            font-size: 0.74rem;
             font-weight: 600;
             display: inline-block;
-            margin-right: 5px;
+            margin-right: 6px;
             margin-bottom: 5px;
         }
 
@@ -134,9 +212,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-top: 15px;
-            margin-top: 15px;
-            border-top: 1px solid #f4f7fe;
+            padding-top: 12px;
+            margin-top: 12px;
+            border-top: 1px solid #f1f5f9;
         }
 
         .stat-item {
@@ -144,47 +222,60 @@
             align-items: center;
             gap: 5px;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
         }
 
-        .stat-item.views { color: #51bbfe; }
-        .stat-item.likes { color: #f73164; }
+        .stat-item.views { color: #0284c7; }
+        .stat-item.likes { color: #e11d48; }
+        .stat-item.shares { color: #603CD8; }
 
         /* Modal Design */
         .modal-content {
-            border-radius: 24px;
+            border-radius: 18px;
             border: none;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            overflow: hidden;
+            box-shadow: 0 16px 44px rgba(15, 23, 42, 0.18);
         }
 
         .modal-header {
-            border-bottom: 1px solid #f4f7fe;
-            padding: 25px 30px;
+            background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%);
+            color: #ffffff;
+            border: none;
+            padding: 18px 24px;
+        }
+
+        .modal-header .modal-title {
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 1.05rem;
         }
 
         .modal-body {
-            padding: 30px;
+            padding: 26px;
         }
 
         .form-control, .form-select {
-            border-radius: 12px;
-            padding: 12px 15px;
-            border: 1px solid #e0e5f2;
-            background: #f4f7fe;
-            color: #2b3674;
-            transition: all 0.3s;
+            border-radius: 10px;
+            padding: 10px 14px;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
 
         .form-control:focus, .form-select:focus {
-            background: white;
-            border-color: #7366ff;
-            box-shadow: 0 0 15px rgba(115, 102, 255, 0.1);
+            background: #ffffff;
+            border-color: #603CD8;
+            box-shadow: 0 0 0 3px rgba(96, 60, 216, 0.12);
+            color: #0f172a;
         }
 
         .form-label {
             font-weight: 600;
-            color: #2b3674;
-            font-size: 0.9rem;
+            color: #334155;
+            font-size: 0.84rem;
+            margin-bottom: 6px;
         }
     </style>
 </head>
@@ -192,26 +283,25 @@
 
 <nav class="navbar-custom">
   <div class="container d-flex justify-content-between align-items-center">
-    <a href="#" class="brand-logo">
-        <div style="background: linear-gradient(135deg, #7366ff, #51bbfe); padding: 8px; border-radius: 12px; color: white;">
-            <i data-feather="monitor" style="width: 20px; height: 20px;"></i>
-        </div>
-        MIKI STUDIO
+    <a href="/contributor/dashboard-page" class="brand-logo">
+        <img src="/assets/images/logo/miki_logo.png" alt="Miki" style="width: 34px; height: 34px; object-fit: contain;" onerror="this.style.display='none'">
+        <span class="brand-logo-text">Miki</span>
+        <span class="studio-pill">Contributor Studio</span>
     </a>
     <button class="btn btn-logout" onclick="logout()">
-        <i data-feather="log-out" style="width: 14px; margin-right: 4px;"></i> Disconnect
+        <i data-feather="log-out" style="width: 15px; height: 15px;"></i> Logout
     </button>
   </div>
 </nav>
 
-<div class="container">
-    <div class="page-header">
+<div class="container pb-5">
+    <div class="workspace-banner">
         <div>
-            <h2 style="font-weight: 700;">My Workspace</h2>
-            <p style="color: #a3aed1; margin: 0;">Manage and monitor your educational content.</p>
+            <h2>My Workspace</h2>
+            <p>Create, manage, and monitor your educational posts on Miki Social.</p>
         </div>
-        <button class="btn btn-primary-gradient" data-bs-toggle="modal" data-bs-target="#addContentModal">
-            <i data-feather="plus-circle" style="width: 18px;"></i> Create Post
+        <button class="btn btn-banner-create" data-bs-toggle="modal" data-bs-target="#addContentModal">
+            <i data-feather="plus-circle" style="width: 18px; height: 18px; color: #603CD8;"></i> Create Post
         </button>
     </div>
 
@@ -225,21 +315,21 @@
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" style="font-weight: 700; color: #2b3674;">Draft New Post</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">Draft New Post</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="addContentForm">
-            <div class="mb-4">
+            <div class="mb-3">
                 <label class="form-label">Post Title</label>
                 <input type="text" id="contentTitle" class="form-control" placeholder="Catchy title for the students..." required>
             </div>
-            <div class="mb-4">
+            <div class="mb-3">
                 <label class="form-label">Article Body / Description</label>
                 <textarea id="contentDescription" class="form-control" rows="5" placeholder="Share your knowledge..." required></textarea>
             </div>
             <div class="row">
-                <div class="col-md-6 mb-4">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">Format</label>
                     <select id="mediaType" class="form-select">
                         <option value="text">Text Article</option>
@@ -247,7 +337,7 @@
                         <option value="video">Video Lesson</option>
                     </select>
                 </div>
-                <div class="col-md-6 mb-4">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">Media URL</label>
                     <input type="url" id="mediaUrl" class="form-control" placeholder="Optional (e.g. YouTube Link)">
                 </div>
@@ -280,7 +370,7 @@
                     </select>
                 </div>
             </div>
-            <button type="submit" class="btn btn-primary-gradient w-100" style="padding: 14px; font-size: 1.1rem; justify-content: center;">
+            <button type="submit" class="btn btn-primary-gradient w-100 justify-content-center" style="padding: 13px; font-size: 1rem;">
                 Publish to Feed
             </button>
         </form>
@@ -289,10 +379,45 @@
   </div>
 </div>
 
+<!-- Delete Confirmation Modal (HTML Popup) -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header" style="padding: 14px 20px;">
+        <h6 class="modal-title d-flex align-items-center gap-2 mb-0">
+          <i data-feather="trash-2" style="width: 16px; height: 16px;"></i> Delete Post
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center" style="padding: 22px 20px;">
+        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 52px; height: 52px; background: rgba(239, 68, 68, 0.12); color: #ef4444;">
+          <i data-feather="alert-triangle" style="width: 24px; height: 24px;"></i>
+        </div>
+        <h6 class="fw-bold mb-1" style="color: #0f172a;">Delete this post?</h6>
+        <p class="text-muted small mb-4">This action cannot be undone.</p>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-light btn-sm px-3 fw-semibold" data-bs-dismiss="modal" style="border-radius: 8px; border: 1px solid #e2e8f0;">Cancel</button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-sm px-3 fw-semibold" onclick="confirmDeleteContent()" style="border-radius: 8px;">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HTML Toast Popup -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+  <div id="studioToast" class="toast align-items-center border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true" style="border-radius: 12px; overflow: hidden;">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold d-flex align-items-center gap-2" id="studioToastBody"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     feather.replace();
-    
+
     const API_BASE = window.location.origin;
     const contributorId = localStorage.getItem("contributor_id");
 
@@ -303,6 +428,15 @@
     let currentSkip = 0;
     const LIMIT = 12;
     let currentEditId = null;
+    let pendingDeleteId = null;
+
+    function showPopup(message, type = "success") {
+        const toastEl = document.getElementById("studioToast");
+        const bodyEl = document.getElementById("studioToastBody");
+        toastEl.className = `toast align-items-center text-white border-0 shadow-lg ${type === "error" ? "bg-danger" : "bg-success"}`;
+        bodyEl.textContent = message;
+        bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3500 }).show();
+    }
 
     document.addEventListener("DOMContentLoaded", () => {
         loadContent(true);
@@ -316,7 +450,7 @@
 
         document.getElementById("addContentForm").addEventListener("submit", async (e) => {
             e.preventDefault();
-            
+
             const selectedTag = document.getElementById("skillTags").value;
             const skill_tags = selectedTag ? [selectedTag] : [];
 
@@ -330,7 +464,7 @@
                 skill_tags: skill_tags
             };
 
-            const submitBtn = e.target.querySelector('button');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
             const origText = submitBtn.innerHTML;
             submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
 
@@ -349,17 +483,18 @@
                         body: JSON.stringify(payload)
                     });
                 }
-                
+
                 if (res.ok) {
                     bootstrap.Modal.getInstance(document.getElementById("addContentModal")).hide();
+                    showPopup(currentEditId ? "Post updated successfully!" : "Post published successfully!", "success");
                     loadContent(true);
                 } else {
                     const err = await res.json();
-                    alert(`Error: ${err.detail}`);
+                    showPopup(err.detail || "Failed to save post", "error");
                 }
             } catch (err) {
                 console.error(err);
-                alert("An error occurred");
+                showPopup("An error occurred while saving the post.", "error");
             } finally {
                 submitBtn.innerHTML = origText;
             }
@@ -370,26 +505,26 @@
         const grid = document.getElementById("contentGrid");
         if (reset) {
             currentSkip = 0;
-            grid.innerHTML = '<div class="text-center py-5 w-100" id="loadingSpinner"><div class="spinner-border" style="color: #7366ff;"></div></div>';
+            grid.innerHTML = '<div class="text-center py-5 w-100" id="loadingSpinner"><div class="spinner-border" style="color: #603CD8;"></div></div>';
         } else {
             const loadBtn = document.getElementById("loadMoreBtn");
             if (loadBtn) loadBtn.remove();
-            grid.insertAdjacentHTML('beforeend', '<div class="text-center py-3 w-100" id="loadingSpinner"><div class="spinner-border spinner-border-sm" style="color: #7366ff;"></div></div>');
+            grid.insertAdjacentHTML('beforeend', '<div class="text-center py-3 w-100" id="loadingSpinner"><div class="spinner-border spinner-border-sm" style="color: #603CD8;"></div></div>');
         }
 
         try {
             const res = await fetch(`${API_BASE}/contributor/content?contributor_id=${contributorId}&skip=${currentSkip}&limit=${LIMIT}`);
             const contents = await res.json();
-            
+
             document.getElementById("loadingSpinner")?.remove();
 
             if (reset && contents.length === 0) {
                 grid.innerHTML = `
-                <div class="col-12 text-center py-5">
-                    <div style="background: white; border-radius: 20px; padding: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.03);">
-                        <i data-feather="inbox" style="width: 60px; height: 60px; color: #a3aed1; margin-bottom: 20px;"></i>
-                        <h4 style="font-weight: 700; color: #2b3674;">It's empty here!</h4>
-                        <p style="color: #a3aed1;">You haven't published any content yet. Start sharing your knowledge.</p>
+                <div class="col-12 text-center py-4">
+                    <div style="background: #ffffff; border: 1.5px solid #eef2f6; border-radius: 18px; padding: 48px; box-shadow: 0 4px 20px rgba(15,23,42,0.04);">
+                        <i data-feather="inbox" style="width: 56px; height: 56px; color: #94a3b8; margin-bottom: 16px;"></i>
+                        <h4 style="font-weight: 700; color: #0f172a;">It's empty here!</h4>
+                        <p style="color: #64748b; margin-bottom: 0;">You haven't published any content yet. Click "Create Post" to share your knowledge.</p>
                     </div>
                 </div>`;
                 feather.replace();
@@ -401,55 +536,50 @@
             contents.forEach(c => {
                 const col = document.createElement('div');
                 col.className = 'col-md-4';
-                
+
                 const card = document.createElement('div');
                 card.className = 'content-card';
                 card.style.position = 'relative';
 
-                // Image/Video placeholder
                 if (c.media_type === 'image' && c.media_url) {
                     const img = document.createElement('img');
                     img.src = c.media_url;
                     img.alt = c.title || "Content Image";
-                    img.style.cssText = "width:100%; height:150px; object-fit:cover; border-radius:10px; margin-bottom:14px;";
+                    img.style.cssText = "width:100%; height:150px; object-fit:cover; border-radius:12px; margin-bottom:14px;";
                     img.onerror = () => img.style.display = 'none';
                     card.appendChild(img);
                 } else if (c.media_type === 'video' && c.media_url) {
                     const vidDiv = document.createElement('div');
-                    vidDiv.style.cssText = "background:linear-gradient(135deg,#7366ff22,#51bbfe22); border-radius:10px; height:80px; display:flex; align-items:center; justify-content:center; margin-bottom:14px;";
-                    vidDiv.innerHTML = `<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 24 24' fill='none' stroke='#7366ff' stroke-width='2'><polygon points='5 3 19 12 5 21 5 3'></polygon></svg>`;
+                    vidDiv.style.cssText = "background:linear-gradient(135deg, rgba(196,78,204,0.12), rgba(96,60,216,0.12)); border-radius:12px; height:84px; display:flex; align-items:center; justify-content:center; margin-bottom:14px;";
+                    vidDiv.innerHTML = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 24 24' fill='none' stroke='#603CD8' stroke-width='2'><polygon points='5 3 19 12 5 21 5 3'></polygon></svg>`;
                     card.appendChild(vidDiv);
                 }
 
-                // Title
                 const title = document.createElement('h5');
                 title.className = 'card-title';
-                title.textContent = c.title; // Safe against XSS
+                title.textContent = c.title;
                 card.appendChild(title);
 
-                // Description
                 const desc = document.createElement('p');
                 desc.className = 'card-text';
                 desc.style.cssText = "display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;";
-                desc.textContent = c.description; // Safe against XSS
+                desc.textContent = c.description;
                 card.appendChild(desc);
 
-                // Info Row
                 const infoRow = document.createElement('div');
                 infoRow.className = 'd-flex justify-content-between align-items-center mb-3';
                 infoRow.innerHTML = `
-                    <span style="font-size: 0.8rem; font-weight: 600; color: #bd5fff;">
+                    <span style="font-size: 0.78rem; font-weight: 700; color: #C44ECC;">
                         <svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' style='margin-right:4px;vertical-align:middle;'><rect x='3' y='3' width='18' height='18' rx='2' ry='2'></rect><circle cx='8.5' cy='8.5' r='1.5'></circle><polyline points='21 15 16 10 5 21'></polyline></svg>
                         ${(c.media_type || '').toUpperCase()}
                     </span>
-                    <span style="font-size: 0.8rem; font-weight: 600; color: #51bbfe;">
+                    <span style="font-size: 0.78rem; font-weight: 700; color: #603CD8;">
                         <svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' style='margin-right:4px;vertical-align:middle;'><path d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'></path><circle cx='9' cy='7' r='4'></circle><path d='M23 21v-2a4 4 0 0 0-3-3.87'></path><path d='M16 3.13a4 4 0 0 1 0 7.75'></path></svg>
                         Class ${c.target_class || 'All'}
                     </span>
                 `;
                 card.appendChild(infoRow);
 
-                // Tags
                 const tagsDiv = document.createElement('div');
                 tagsDiv.style.marginBottom = "auto";
                 if (c.skill_tags) {
@@ -462,38 +592,36 @@
                 }
                 card.appendChild(tagsDiv);
 
-                // Action Row (Edit/Delete)
                 const actionRow = document.createElement('div');
                 actionRow.className = 'd-flex justify-content-end gap-2 mt-3';
-                
+
                 const editBtn = document.createElement('button');
-                editBtn.className = 'btn btn-sm btn-outline-primary d-flex align-items-center justify-content-center';
-                editBtn.style.padding = '5px 10px';
+                editBtn.className = 'btn btn-sm d-flex align-items-center justify-content-center';
+                editBtn.style.cssText = 'padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(96,60,216,0.28); color: #603CD8; background: rgba(96,60,216,0.06);';
                 editBtn.innerHTML = '<i data-feather="edit-2" style="width: 14px; height: 14px;"></i>';
                 editBtn.onclick = () => editContent(c);
                 actionRow.appendChild(editBtn);
-                
+
                 const delBtn = document.createElement('button');
-                delBtn.className = 'btn btn-sm btn-outline-danger d-flex align-items-center justify-content-center';
-                delBtn.style.padding = '5px 10px';
+                delBtn.className = 'btn btn-sm d-flex align-items-center justify-content-center';
+                delBtn.style.cssText = 'padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(239,68,68,0.28); color: #ef4444; background: rgba(239,68,68,0.06);';
                 delBtn.innerHTML = '<i data-feather="trash-2" style="width: 14px; height: 14px;"></i>';
                 delBtn.onclick = () => deleteContent(c._id);
                 actionRow.appendChild(delBtn);
 
                 card.appendChild(actionRow);
 
-                // Stats Row
                 const statsRow = document.createElement('div');
                 statsRow.className = 'stats-row mt-3';
                 statsRow.innerHTML = `
                     <div class="stat-item views" title="Views">
-                        <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'></path><circle cx='12' cy='12' r='3'></circle></svg> ${c.views_count || 0}
+                        <svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'></path><circle cx='12' cy='12' r='3'></circle></svg> ${c.views_count || 0}
                     </div>
                     <div class="stat-item likes" title="Likes">
-                        <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z'></path></svg> ${c.likes_count || 0}
+                        <svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z'></path></svg> ${c.likes_count || 0}
                     </div>
-                    <div class="stat-item shares" style="color: #7366ff;" title="Shares">
-                        <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='18' cy='5' r='3'></circle><circle cx='6' cy='12' r='3'></circle><circle cx='18' cy='19' r='3'></circle><line x1='8.59' y1='13.51' x2='15.42' y2='17.49'></line><line x1='15.41' y1='6.51' x2='8.59' y2='10.49'></line></svg> ${c.shares_count || 0}
+                    <div class="stat-item shares" title="Shares">
+                        <svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='18' cy='5' r='3'></circle><circle cx='6' cy='12' r='3'></circle><circle cx='18' cy='19' r='3'></circle><line x1='8.59' y1='13.51' x2='15.42' y2='17.49'></line><line x1='15.41' y1='6.51' x2='8.59' y2='10.49'></line></svg> ${c.shares_count || 0}
                     </div>
                 `;
                 card.appendChild(statsRow);
@@ -510,7 +638,8 @@
                 btnContainer.className = 'col-12 text-center mt-4 mb-4';
                 btnContainer.id = 'loadMoreBtn';
                 const loadBtn = document.createElement('button');
-                loadBtn.className = 'btn btn-outline-primary px-4 py-2 rounded-pill fw-bold';
+                loadBtn.className = 'btn px-4 py-2 rounded-pill fw-bold';
+                loadBtn.style.cssText = 'border: 1.5px solid #603CD8; color: #603CD8; background: #ffffff;';
                 loadBtn.textContent = 'Load More';
                 loadBtn.onclick = () => loadContent(false);
                 btnContainer.appendChild(loadBtn);
@@ -533,39 +662,55 @@
         document.getElementById("targetAge").value = c.target_age_group || "";
         document.getElementById("targetClass").value = c.target_class || "";
         document.getElementById("skillTags").value = (c.skill_tags && c.skill_tags.length > 0) ? c.skill_tags[0] : "";
-        
+
         document.querySelector("#addContentModal .modal-title").textContent = "Edit Post";
         document.querySelector("#addContentForm button[type=submit]").textContent = "Update Content";
-        
+
         const modal = new bootstrap.Modal(document.getElementById("addContentModal"));
         modal.show();
     }
 
-    async function deleteContent(id) {
-        if (!confirm("Are you sure you want to delete this content?")) return;
-        
+    function deleteContent(id) {
+        pendingDeleteId = id;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("deleteConfirmModal")).show();
+    }
+
+    async function confirmDeleteContent() {
+        if (!pendingDeleteId) return;
+        const btn = document.getElementById("confirmDeleteBtn");
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
         try {
-            const res = await fetch(`${API_BASE}/contributor/content/${id}?contributor_id=${contributorId}`, {
+            const res = await fetch(`${API_BASE}/contributor/content/${pendingDeleteId}?contributor_id=${contributorId}`, {
                 method: "DELETE"
             });
+            bootstrap.Modal.getInstance(document.getElementById("deleteConfirmModal"))?.hide();
             if (res.ok) {
+                showPopup("Post deleted successfully.", "success");
                 loadContent(true);
             } else {
-                alert("Failed to delete content");
+                const err = await res.json().catch(() => ({}));
+                showPopup(err.detail || "Failed to delete content", "error");
             }
         } catch(err) {
             console.error(err);
-            alert("Error deleting content");
+            showPopup("Error deleting content", "error");
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+            pendingDeleteId = null;
         }
     }
 
     function logout() {
         localStorage.removeItem("contributor_id");
         document.body.style.opacity = '0';
-        document.body.style.transition = 'opacity 0.4s ease';
+        document.body.style.transition = 'opacity 0.3s ease';
         setTimeout(() => {
             window.location.href = "/contributor/login-page";
-        }, 400);
+        }, 300);
     }
 </script>
 

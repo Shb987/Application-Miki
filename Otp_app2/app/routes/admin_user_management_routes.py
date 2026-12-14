@@ -873,8 +873,11 @@ async def update_parent_phone(
             {"$set": st_update}
         )
         # Ensure all affected students have their school associations verified and preserved
+        from app.services.edusoft_sync_service import schedule_edusoft_student_sync
         for s_doc in linked_students:
+            s_doc.update(st_update)
             await resolve_and_enrich_student_school(s_doc, persist=True)
+            schedule_edusoft_student_sync(db, s_doc["_id"], st_update)
 
     # 5. Update OTP record
     await db.otps.update_many(

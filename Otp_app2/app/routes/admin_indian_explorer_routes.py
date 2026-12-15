@@ -36,7 +36,12 @@ def serialize_doc(doc):
         cleaned_str = district_val.strip().rstrip(".")
         doc["district"] = [d.strip() for d in cleaned_str.split(",") if d.strip()]
     elif isinstance(district_val, list):
-        doc["district"] = [str(d).strip() for d in district_val if str(d).strip()]
+        items = []
+        for d in district_val:
+            s = str(d).strip().rstrip(".")
+            if s:
+                items.extend([part.strip() for part in s.split(",") if part.strip()])
+        doc["district"] = items
     else:
         doc["district"] = []
 

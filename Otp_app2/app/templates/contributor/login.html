@@ -120,56 +120,60 @@
             margin-bottom: 6px;
         }
 
-        .input-group-text {
-            background: #f8fafc;
-            border: 1.5px solid #e2e8f0;
-            border-right: none;
-            color: #64748b;
-            border-radius: 12px 0 0 12px;
-        }
-
-        .form-control {
+        .input-group {
             background: #f8fafc;
             border: 1.5px solid #e2e8f0;
             border-radius: 12px;
-            padding: 11px 14px;
-            color: #0f172a;
-            font-size: 0.92rem;
+            overflow: hidden;
             transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
 
-        .input-group .form-control {
-            border-left: none;
-            border-radius: 0 12px 12px 0;
-        }
-
-        .form-control:focus {
+        .input-group:focus-within {
             background: #ffffff;
             border-color: #603CD8;
             box-shadow: 0 0 0 3px rgba(96, 60, 216, 0.12);
+        }
+
+        .input-group-text {
+            background: transparent !important;
+            border: none !important;
+            color: #64748b;
+            padding-left: 14px;
+            padding-right: 10px;
+        }
+
+        .form-control {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 11px 12px 11px 4px;
+            color: #0f172a;
+            font-size: 0.92rem;
+        }
+
+        .form-control:focus {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
             color: #0f172a;
             outline: none;
         }
 
         .input-group:focus-within .input-group-text {
-            background: #ffffff;
-            border-color: #603CD8;
             color: #603CD8;
         }
 
         .toggle-password-btn {
-            background: #f8fafc;
-            border: 1.5px solid #e2e8f0;
-            border-left: none;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
             color: #64748b;
-            border-radius: 0 12px 12px 0 !important;
             padding: 0 14px;
             cursor: pointer;
         }
 
         .input-group:focus-within .toggle-password-btn {
-            background: #ffffff;
-            border-color: #603CD8;
+            color: #603CD8;
         }
 
         .btn-login {
@@ -256,7 +260,7 @@
                                     <i data-feather="lock" style="width: 17px; height: 17px;"></i>
                                 </span>
                                 <input type="password" id="password" class="form-control"
-                                    style="border-radius: 0; border-right: none;" placeholder="Enter your password"
+                                    placeholder="Enter your password"
                                     autocomplete="current-password" required>
                                 <button type="button" class="btn toggle-password-btn" id="togglePwdBtn"
                                     aria-label="Toggle password visibility">

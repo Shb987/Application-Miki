@@ -8,7 +8,17 @@ from app.services.social_analytics_service import process_content_interaction
 from app.services.notification_service import create_notification
 from app.routes.chat_routes import manager  # WebSocket broadcast manager
 from bson import ObjectId
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def _to_ist_iso(dt_val: Any) -> Any:
+    if not isinstance(dt_val, datetime):
+        return dt_val
+    if dt_val.tzinfo is None:
+        dt_val = dt_val.replace(tzinfo=timezone.utc)
+    return dt_val.astimezone(IST).isoformat()
 
 router = APIRouter()
 
@@ -20,6 +30,36 @@ class ShareToGroupRequest(BaseModel):
     student_id: str
     content_id: str
     group_id: str
+
+async def _resolve_contributor_names(contents: List[Dict[str, Any]]) -> None:
+    """Attach `contributor_name` to each content dict, handling both str and ObjectId contributor IDs."""
+    raw_ids = list({str(c.get("contributor_id") or "").strip() for c in contents if c.get("contributor_id")})
+    if not raw_ids:
+        for c in contents:
+            c["contributor_name"] = "Unknown"
+            if "created_at" in c:
+                c["created_at"] = _to_ist_iso(c["created_at"])
+        return
+
+    id_candidates = []
+    for cid in raw_ids:
+        id_candidates.append(cid)
+        if ObjectId.is_valid(cid):
+            id_candidates.append(ObjectId(cid))
+
+    contributors = await db.contributors.find(
+        {"_id": {"$in": id_candidates}},
+        {"name": 1, "username": 1}
+    ).to_list(length=None)
+    cmap = {str(ct["_id"]): (ct.get("name") or ct.get("username") or "Unknown") for ct in contributors}
+
+    for c in contents:
+        cid_str = str(c.get("contributor_id") or "").strip()
+        c["contributor_id"] = cid_str
+        c["contributor_name"] = cmap.get(cid_str, "Unknown")
+        if "created_at" in c:
+            c["created_at"] = _to_ist_iso(c["created_at"])
+
 
 @router.get("/feed", response_model=List[Dict[str, Any]])
 async def get_social_feed(
@@ -75,6 +115,7 @@ async def get_social_feed(
         c["is_liked"] = c["_id"] in liked_content_ids
     # --------------------------------------------------------------------
 
+    await _resolve_contributor_names(contents)
     return contents
 
 
@@ -102,6 +143,7 @@ async def get_single_content(content_id: str, student_id: str):
         "interaction_type": "like"
     })
     content["is_liked"] = liked is not None
+    await _resolve_contributor_names([content])
 
     return content
 
@@ -113,9 +155,10 @@ async def interact_with_content(
     background_tasks: BackgroundTasks
 ):
     """
-    Record a student's interaction (like, view, or share) with a content item.
+    Record a student's interaction (like, unlike, view, or share) with a content item.
+    Enforces at most ONE like per student per post (toggles like on/off).
     """
-    valid_types = {"like", "view", "share"}
+    valid_types = {"like", "unlike", "view", "share"}
     if request.interaction_type not in valid_types:
         raise HTTPException(status_code=400, detail=f"Invalid interaction_type. Must be one of: {valid_types}")
 
@@ -127,7 +170,50 @@ async def interact_with_content(
     content = await db.social_content.find_one({"_id": content_oid})
     if not content:
         raise HTTPException(status_code=404, detail="Content not found")
-        
+
+    if request.interaction_type in ("like", "unlike"):
+        existing_like = await db.content_interactions.find_one({
+            "student_id": student_id,
+            "content_id": request.content_id,
+            "interaction_type": "like"
+        })
+        current_likes = max(0, int(content.get("likes_count") or 0))
+
+        if existing_like or request.interaction_type == "unlike":
+            del_res = await db.content_interactions.delete_many({
+                "student_id": student_id,
+                "content_id": request.content_id,
+                "interaction_type": "like"
+            })
+            new_likes = max(0, current_likes - (del_res.deleted_count or (1 if existing_like else 0)))
+            await db.social_content.update_one({"_id": content_oid}, {"$set": {"likes_count": new_likes}})
+            return {
+                "message": "Like removed",
+                "is_liked": False,
+                "likes_count": new_likes
+            }
+
+        interaction = ContentInteraction(
+            student_id=student_id,
+            content_id=request.content_id,
+            interaction_type="like",
+            skill_tags=content.get("skill_tags", [])
+        )
+        await db.content_interactions.insert_one(interaction.model_dump())
+        new_likes = current_likes + 1
+        await db.social_content.update_one({"_id": content_oid}, {"$set": {"likes_count": new_likes}})
+        background_tasks.add_task(
+            process_content_interaction,
+            student_id,
+            interaction.skill_tags,
+            "like"
+        )
+        return {
+            "message": "Interaction 'like' recorded successfully",
+            "is_liked": True,
+            "likes_count": new_likes
+        }
+
     interaction = ContentInteraction(
         student_id=student_id,
         content_id=request.content_id,
@@ -141,9 +227,7 @@ async def interact_with_content(
     await db.content_interactions.insert_one(interaction_dict)
     
     # Update content counters
-    if request.interaction_type == "like":
-        await db.social_content.update_one({"_id": content_oid}, {"$inc": {"likes_count": 1}})
-    elif request.interaction_type == "view":
+    if request.interaction_type == "view":
         await db.social_content.update_one({"_id": content_oid}, {"$inc": {"views_count": 1}})
     elif request.interaction_type == "share":
         await db.social_content.update_one({"_id": content_oid}, {"$inc": {"shares_count": 1}})
@@ -194,12 +278,8 @@ async def share_post_to_group(
         raise HTTPException(status_code=404, detail="Content not found")
 
     # --- 3. Resolve contributor name ---
-    contributor_name = "Unknown"
-    contributor_id = content.get("contributor_id")
-    if contributor_id:
-        contributor = await db.contributors.find_one({"_id": contributor_id})
-        if contributor:
-            contributor_name = contributor.get("name", "Unknown")
+    await _resolve_contributor_names([content])
+    contributor_name = content.get("contributor_name", "Unknown")
 
     # --- 4. Resolve sharer's name ---
     try:

@@ -617,8 +617,10 @@
                     card.appendChild(desc);
 
                     const authorLine = document.createElement('div');
-                    authorLine.className = 'd-flex align-items-center gap-2 mb-2';
+                    authorLine.className = 'd-flex align-items-center justify-content-between gap-2 mb-2';
                     const resolvedAuthor = c.contributor_name || contributorName || 'Contributor';
+                    const authorLeft = document.createElement('div');
+                    authorLeft.className = 'd-flex align-items-center gap-2';
                     const avatarBadge = document.createElement('span');
                     avatarBadge.className = 'd-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold';
                     avatarBadge.style.cssText = 'width:22px;height:22px;font-size:0.7rem;background:linear-gradient(135deg,#C44ECC,#603CD8);flex-shrink:0;';
@@ -626,8 +628,23 @@
                     const authorNameSpan = document.createElement('span');
                     authorNameSpan.style.cssText = 'font-size:0.8rem;font-weight:600;color:#475569;';
                     authorNameSpan.textContent = resolvedAuthor;
-                    authorLine.appendChild(avatarBadge);
-                    authorLine.appendChild(authorNameSpan);
+                    authorLeft.appendChild(avatarBadge);
+                    authorLeft.appendChild(authorNameSpan);
+                    authorLine.appendChild(authorLeft);
+
+                    if (c.created_at) {
+                        let iso = String(c.created_at).trim();
+                        if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(iso)) {
+                            iso = iso.replace(' ', 'T') + 'Z';
+                        }
+                        const d = new Date(iso);
+                        if (!isNaN(d.getTime())) {
+                            const dateSpan = document.createElement('span');
+                            dateSpan.style.cssText = 'font-size:0.75rem;color:#94a3b8;font-weight:500;';
+                            dateSpan.textContent = d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' });
+                            authorLine.appendChild(dateSpan);
+                        }
+                    }
                     card.appendChild(authorLine);
 
                     const infoRow = document.createElement('div');

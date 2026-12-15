@@ -1125,6 +1125,18 @@
                     `;
                 }
 
+                let postDateStr = '';
+                if (c.created_at) {
+                    let iso = String(c.created_at).trim();
+                    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(iso)) {
+                        iso = iso.replace(' ', 'T') + 'Z';
+                    }
+                    const d = new Date(iso);
+                    if (!isNaN(d.getTime())) {
+                        postDateStr = d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' });
+                    }
+                }
+
                 grid.innerHTML += `
                     <div class="col-md-4 col-sm-6">
                         <div class="post-card">
@@ -1139,12 +1151,15 @@
                                 </div>
                             </div>
                             <div class="card-footer p-3 d-flex justify-content-between align-items-center">
-                                <span style="color:#51bbfe; font-weight:700; font-size:0.82rem;">
-                                    <i data-feather="eye" style="width:14px;height:14px;vertical-align:middle;margin-right:3px;"></i>${c.views_count || 0}
-                                </span>
-                                <span style="color:#f73164; font-weight:700; font-size:0.82rem;">
-                                    <i data-feather="heart" style="width:14px;height:14px;vertical-align:middle;margin-right:3px;"></i>${c.likes_count || 0}
-                                </span>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span style="color:#51bbfe; font-weight:700; font-size:0.82rem;">
+                                        <i data-feather="eye" style="width:14px;height:14px;vertical-align:middle;margin-right:3px;"></i>${c.views_count || 0}
+                                    </span>
+                                    <span style="color:#f73164; font-weight:700; font-size:0.82rem;">
+                                        <i data-feather="heart" style="width:14px;height:14px;vertical-align:middle;margin-right:3px;"></i>${c.likes_count || 0}
+                                    </span>
+                                </div>
+                                ${postDateStr ? `<span class="text-muted" style="font-size:0.76rem; font-weight:600;"><i data-feather="calendar" style="width:12px;height:12px;vertical-align:middle;margin-right:3px;"></i>${escapeHtml(postDateStr)}</span>` : ''}
                             </div>
                         </div>
                     </div>

@@ -304,6 +304,7 @@
                                     <th>Format</th>
                                     <th>Target Class</th>
                                     <th>Topics</th>
+                                    <th>Created At</th>
                                     <th class="text-end">Metrics</th>
                                 </tr>
                             </thead>
@@ -332,7 +333,7 @@
 
     async function loadContent() {
         const tbody = document.querySelector('#contentTable tbody');
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="6" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted" style="font-size:0.85rem;">Loading content feed...</p></td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="7" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted" style="font-size:0.85rem;">Loading content feed...</p></td></tr>';
 
         try {
             const authToken = window.token || localStorage.getItem("admin_token");
@@ -348,7 +349,7 @@
 
         } catch (err) {
             console.error(err);
-            tbody.innerHTML = '<tr class="empty-row"><td colspan="6" class="text-center text-danger py-4"><i data-feather="alert-circle" class="me-1"></i> Failed to load published content.</td></tr>';
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="7" class="text-center text-danger py-4"><i data-feather="alert-circle" class="me-1"></i> Failed to load published content.</td></tr>';
             feather.replace();
         }
     }
@@ -358,7 +359,7 @@
         tbody.innerHTML = '';
         
         if (!contents || contents.length === 0) {
-            tbody.innerHTML = '<tr class="empty-row"><td colspan="6" class="text-center text-muted py-5"><i data-feather="file-off" style="width:32px;height:32px;display:block;margin:0 auto 8px;opacity:0.5;"></i>No social content has been published yet.</td></tr>';
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="7" class="text-center text-muted py-5"><i data-feather="file-off" style="width:32px;height:32px;display:block;margin:0 auto 8px;opacity:0.5;"></i>No social content has been published yet.</td></tr>';
             feather.replace();
             return;
         }
@@ -370,6 +371,17 @@
             const shortTitle = (c.title || 'Untitled').length > 50 ? (c.title || '').substring(0, 50) + '...' : (c.title || 'Untitled');
             const mediaType = (c.media_type || 'text').toLowerCase();
             const formatClass = (mediaType === 'image') ? 'image' : ((mediaType === 'video') ? 'video' : 'text');
+            let createdStr = '—';
+            if (c.created_at) {
+                let iso = String(c.created_at).trim();
+                if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(iso)) {
+                    iso = iso.replace(' ', 'T') + 'Z';
+                }
+                const d = new Date(iso);
+                if (!isNaN(d.getTime())) {
+                    createdStr = d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+                }
+            }
 
             tr.innerHTML = `
                 <td>
@@ -379,6 +391,7 @@
                 <td><span class="format-badge ${formatClass}">${escapeHtml(mediaType)}</span></td>
                 <td><span class="badge bg-light text-dark border" style="font-weight:600;font-size:0.78rem;">${c.target_class ? 'Class ' + escapeHtml(String(c.target_class)) : 'All Classes'}</span></td>
                 <td>${tagsHtml}</td>
+                <td><span class="text-muted" style="font-size:0.82rem; white-space:nowrap;"><i data-feather="calendar" style="width:13px;height:13px;margin-right:4px;vertical-align:middle;color:#94a3b8;"></i>${escapeHtml(createdStr)}</span></td>
                 <td class="text-end">
                     <span class="me-3" title="Views" style="color:#51bbfe; font-weight:700; font-size:0.85rem;"><i data-feather="eye" style="width:14px;height:14px;margin-right:3px;vertical-align:middle;"></i> ${c.views_count || 0}</span>
                     <span class="me-3" title="Likes" style="color:#f73164; font-weight:700; font-size:0.85rem;"><i data-feather="heart" style="width:14px;height:14px;margin-right:3px;vertical-align:middle;"></i> ${c.likes_count || 0}</span>

@@ -25,7 +25,7 @@ client = AsyncOpenAI(api_key=OPENAI_API_KEY)
 # MongoDB collection
 history_collection = db.voice_assistant_history
 
-_MIKI_WAKEWORD_RE = re.compile(r"\b(mickey|mikey|micki|micky|meekee|meeki|mikki)\b", re.IGNORECASE)
+_MIKI_WAKEWORD_RE = re.compile(r"\b(mickey(?!\s+mouse)|mikey|micki|micky|meekee|meeki|mikki)\b", re.IGNORECASE)
 
 
 def normalize_miki_wakeword(text: str) -> str:

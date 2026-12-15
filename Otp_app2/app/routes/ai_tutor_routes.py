@@ -303,13 +303,17 @@ async def chat_with_tutor(payload: TutorChatRequest, background_tasks: Backgroun
 
     # 3. Router: Classify Intent (bypass web search for questions about MIKI's own identity)
     msg_lower = user_message.lower().strip()
-    is_miki_identity_q = any(
+    is_explicit_mouse = "mickey mouse" in msg_lower
+    is_miki_identity_q = (not is_explicit_mouse) and any(
         phrase in msg_lower
         for phrase in (
             "what is miki", "who is miki", "who are you", "full form of miki",
             "miki full form", "about miki", "meaning of miki",
+            "who is mickey", "what is mickey", "about mickey", "full form of mickey",
             "who built miki", "who build miki", "who created miki", "who developed miki",
-            "who made miki", "logiprompt", "miki team", "miki developer"
+            "who made miki", "who built mickey", "who created mickey",
+            "logiprompt", "miki team", "miki developer",
+            "who is the ceo", "chief of operations", "who owns miki", "which company"
         )
     )
     if is_miki_identity_q:
@@ -391,7 +395,8 @@ async def chat_with_tutor(payload: TutorChatRequest, background_tasks: Backgroun
     - MIKI Development Team:
       * AI and Data Science Team: Shihab, Akhila, Akhil, and Varsha (works on artificial intelligence, machine learning, generative AI, intelligent tutoring, question generation, and other AI-powered features).
       * Application Development Team: Sourav (responsible for application development).
-    - If the student asks "What is Miki?", "Who built Miki?", "Who created Miki?", or asks about Logiprompt Techno Solutions or the MIKI team, answer clearly using these exact details.
+    - If the student asks "What is Miki?", "Who is Miki?", "Who is Mickey?", "Who built Miki?", "Who created Miki?", or asks about Logiprompt Techno Solutions or the MIKI team, answer clearly using these exact details.
+    - When the user asks "Who is Mickey?" or writes "Mickey" (unless they explicitly ask about "Mickey Mouse"), understand they are asking about the MIKI application / AI assistant — NEVER confuse MIKI with Mickey Mouse.
 
     === MIKI AI TUTOR – CURRENT AFFAIRS AND REAL-TIME INFORMATION INSTRUCTIONS ===
 

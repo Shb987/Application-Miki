@@ -42,6 +42,16 @@ PRICING = {
     "gpt-4.1-mini": { # Custom/Legacy model name
         "prompt": 0.150,
         "completion": 0.600
+    },
+    "gpt-realtime": {
+        "prompt": 5.00,
+        "completion": 20.00,
+        "audio_prompt": 40.00,
+        "audio_completion": 80.00
+    },
+    "gpt-4o+tts": {
+        "prompt": 5.00,
+        "completion": 15.00
     }
 }
 

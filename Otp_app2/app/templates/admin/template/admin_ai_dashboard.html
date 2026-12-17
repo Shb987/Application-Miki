@@ -249,9 +249,16 @@
             <input type="hidden" id="selectedStudentId" value="">
         </div>
     </div>
-    <h5 id="selectedStudentName" class="mb-3 text-primary">
-        Overall Platform Usage
-    </h5>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h5 id="selectedStudentName" class="mb-0 text-primary">
+            Overall Platform Usage
+        </h5>
+        <div class="btn-group btn-group-sm" id="scopeFilterGroup" role="group" aria-label="Usage Scope">
+            <button type="button" class="btn btn-primary active" onclick="loadAIUsageAnalytics('all', this)">All</button>
+            <button type="button" class="btn btn-outline-primary" onclick="loadAIUsageAnalytics('admin', this)">Admin Only</button>
+            <button type="button" class="btn btn-outline-primary" onclick="loadAIUsageAnalytics('student', this)">Students Only</button>
+        </div>
+    </div>
     <!-- Stats Cards Row -->
     <div class="row" id="stats-cards">
         <!-- Stat Card 1 -->
@@ -299,6 +306,50 @@
                         </div>
                         <div class="stat-icon" style="background-color: rgba(239, 68, 68, 0.1); color: #ef4444">
                             <i class="fa fa-dollar"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin vs Student LLM Usage Breakdown Row -->
+    <div class="row mb-2" id="roleSplitRow">
+        <div class="col-md-6 col-sm-12">
+            <div class="card analytics-card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="stat-label mb-0"><i class="fa fa-shield text-primary me-1"></i> Admin LLM Usage (30 Days)</div>
+                        <span class="badge bg-primary-subtle text-primary fw-semibold" id="adminCallsBadge">0 Calls</span>
+                    </div>
+                    <div class="d-flex align-items-baseline justify-content-between">
+                        <div>
+                            <div class="stat-number" style="color: #603CD8; font-size: 1.5rem;" id="adminTokens">0</div>
+                            <small class="text-muted">Tokens</small>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold" style="color: #ef4444; font-size: 1.25rem;" id="adminCost">$0.00</div>
+                            <small class="text-muted">Est. Cost</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-sm-12">
+            <div class="card analytics-card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="stat-label mb-0"><i class="fa fa-graduation-cap text-success me-1"></i> Student LLM Usage (30 Days)</div>
+                        <span class="badge bg-success-subtle text-success fw-semibold" id="studentCallsBadge">0 Calls</span>
+                    </div>
+                    <div class="d-flex align-items-baseline justify-content-between">
+                        <div>
+                            <div class="stat-number" style="color: #10b981; font-size: 1.5rem;" id="studentTokens">0</div>
+                            <small class="text-muted">Tokens</small>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold" style="color: #ef4444; font-size: 1.25rem;" id="studentCost">$0.00</div>
+                            <small class="text-muted">Est. Cost</small>
                         </div>
                     </div>
                 </div>
@@ -460,17 +511,26 @@
         resultsDiv.style.display = 'block';
     }
 
-    async function loadAIUsageAnalytics() {
+    async function loadAIUsageAnalytics(scope = 'all', btnEl = null) {
+        if (btnEl) {
+            document.querySelectorAll('#scopeFilterGroup button').forEach(b => {
+                b.className = 'btn btn-outline-primary';
+            });
+            btnEl.className = 'btn btn-primary active';
+        }
         document.getElementById('loading').style.display = 'block';
         document.getElementById('stats-cards').style.opacity = '0.5';
         try {
-            const response = await fetch(`${API_BASE}/admin-panel/ai-stats/summary`, {
+            const response = await fetch(`${API_BASE}/admin-panel/ai-stats/summary?scope=${encodeURIComponent(scope)}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!response.ok) throw new Error("Failed to fetch AI usage stats");
             const result = await response.json();
             const data = result.data;
-            document.getElementById('selectedStudentName').innerHTML = '<i class="fa fa-globe me-2"></i> Overall Platform Usage';
+            const scopeLabel = scope === 'admin' ? 'Admin LLM Usage' : (scope === 'student' ? 'Student LLM Usage' : 'Overall Platform Usage');
+            document.getElementById('selectedStudentName').innerHTML = `<i class="fa fa-globe me-2"></i> ${scopeLabel}`;
+            document.getElementById('roleSplitRow').style.display = 'flex';
+            document.getElementById('scopeFilterGroup').style.display = 'inline-flex';
             document.getElementById('loading').style.display = 'none';
             document.getElementById('stats-cards').style.opacity = '1';
             updateDashboardCards(data);
@@ -490,6 +550,7 @@
             const result = await res.json();
             const data = result.data;
             document.getElementById('selectedStudentName').innerText = `AI Usage: ${data.student_name}`;
+            document.getElementById('roleSplitRow').style.display = 'none';
             document.getElementById('loading').style.display = 'none';
             document.getElementById('stats-cards').style.opacity = '1';
             updateDashboardCards(data);
@@ -502,6 +563,20 @@
         animateValue("totalTokens", data.total_tokens);
         animateValue("totalCalls", data.total_calls);
         animateValue("totalCost", data.total_cost_usd, true);
+
+        if (data.admin_usage) {
+            document.getElementById('adminTokens').innerText = (data.admin_usage.total_tokens || 0).toLocaleString();
+            document.getElementById('adminCallsBadge').innerText = `${(data.admin_usage.total_calls || 0).toLocaleString()} Calls`;
+            const aCost = Number(data.admin_usage.total_cost_usd || 0);
+            document.getElementById('adminCost').innerText = `$${(aCost > 0 && aCost < 1) ? aCost.toFixed(4) : aCost.toFixed(2)}`;
+        }
+        if (data.student_usage) {
+            document.getElementById('studentTokens').innerText = (data.student_usage.total_tokens || 0).toLocaleString();
+            document.getElementById('studentCallsBadge').innerText = `${(data.student_usage.total_calls || 0).toLocaleString()} Calls`;
+            const sCost = Number(data.student_usage.total_cost_usd || 0);
+            document.getElementById('studentCost').innerText = `$${(sCost > 0 && sCost < 1) ? sCost.toFixed(4) : sCost.toFixed(2)}`;
+        }
+
         createModuleCostChart(data.module_costs);
         createModelUsageChart(data.model_tokens);
     }
@@ -515,7 +590,7 @@
             if (!startTimestamp) startTimestamp = timestamp;
             const progress = Math.min((timestamp - startTimestamp) / duration, 1);
             const current = progress * (value - start) + start;
-            if (isCurrency) obj.innerText = `$${current.toFixed(2)}`;
+            if (isCurrency) obj.innerText = `$${(current > 0 && current < 1) ? current.toFixed(4) : current.toFixed(2)}`;
             else obj.innerText = Math.floor(current).toLocaleString();
             if (progress < 1) window.requestAnimationFrame(step);
         };

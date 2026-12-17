@@ -256,14 +256,34 @@ async def execute_web_search(query: str, max_results: int = 6) -> str:
         except Exception as e:
             logger.error(f"[SEARCH_ORCHESTRATOR] Unexpected error in HTTPX_DDG: {e}")
 
-    # Filter spam and duplicates
-    filtered = [
-        item for item in raw_items
-        if not any(spam in (item.get("title", "") + " " + item.get("url", "")).lower() for spam in ["pinterest", "brainly", "quora"])
-    ]
+    # Filter spam, empty bodies, and clearly stale/outdated results
+    import re as _re
+    current_year = datetime.now().year
+    recent_years = {str(current_year), str(current_year - 1)}
+    stale_years = {str(y) for y in range(2010, current_year - 1)}
 
-    # Sort according to Section 4 Source Priority
-    filtered.sort(key=lambda r: rank_source(r.get("title", "") + " " + r.get("url", "")))
+    filtered = []
+    for item in raw_items:
+        combined = (item.get("title", "") + " " + item.get("url", "")).lower()
+        if any(spam in combined for spam in ["pinterest", "brainly", "quora"]):
+            continue
+        body_text = item.get("body", "").strip()
+        if not body_text:
+            continue
+        full_text = f"{item.get('title', '')} {body_text}"
+        years_found = set(_re.findall(r"\b(20\d{2})\b", full_text))
+        if years_found and not (years_found & recent_years) and (years_found & stale_years):
+            continue
+        filtered.append(item)
+
+    def _recency_and_source_key(r: dict):
+        src_rank = rank_source(r.get("title", "") + " " + r.get("url", ""))
+        full_text = f"{r.get('title', '')} {r.get('body', '')}"
+        has_current_year = 0 if str(current_year) in full_text else (1 if str(current_year - 1) in full_text else 2)
+        return (src_rank, has_current_year)
+
+    # Sort according to Section 4 Source Priority + Recency
+    filtered.sort(key=_recency_and_source_key)
 
     context_items = []
     seen_titles = set()

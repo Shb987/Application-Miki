@@ -128,8 +128,15 @@
       height: 100% !important;
     }
 
-    .sidebar-wrapper .sidebar-main .sidebar-links {
-      padding-bottom: 120px !important;
+    .sidebar-wrapper .sidebar-main {
+      position: relative !important;
+      z-index: 2 !important;
+    }
+
+    .sidebar-wrapper .sidebar-main .sidebar-links,
+    .sidebar-wrapper .sidebar-main #sidebar-menu,
+    .sidebar-wrapper .sidebar-main .simplebar-content {
+      padding-bottom: 110px !important;
     }
 
     .sidebar-wrapper .sidebar-main .sidebar-links .sidebar-list ul.sidebar-submenu,

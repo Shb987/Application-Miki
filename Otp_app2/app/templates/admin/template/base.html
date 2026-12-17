@@ -755,9 +755,14 @@
             bottom: 0;
             left: 0;
             width: 100%;
-            height: 110px;
+            height: 80px;
             pointer-events: none;
-            z-index: 1;
+            z-index: 0 !important;
+        }
+
+        .sidebar-wrapper .sidebar-main {
+            position: relative;
+            z-index: 2;
         }
 
         /* Keep logo pinned at top and clip scrolled menu items inside sidebar-main */

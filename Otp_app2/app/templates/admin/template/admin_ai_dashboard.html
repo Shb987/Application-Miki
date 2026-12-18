@@ -26,6 +26,63 @@
         box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     }
 
+    /* Scope Filter Segmented Pill Bar */
+    .scope-pill-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 4px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .scope-pill-btn {
+        border: none !important;
+        background: transparent !important;
+        color: #475569 !important;
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 7px 14px;
+        border-radius: 8px !important;
+        white-space: nowrap;
+        line-height: 1.2;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .scope-pill-btn:hover {
+        background: rgba(96, 60, 216, 0.08) !important;
+        color: #603CD8 !important;
+    }
+
+    .scope-pill-btn.active {
+        background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(96, 60, 216, 0.28);
+    }
+
+    body.dark-only .scope-pill-group,
+    html.dark-only .scope-pill-group {
+        background: #1e222d !important;
+        border-color: #2e3446 !important;
+    }
+
+    body.dark-only .scope-pill-btn,
+    html.dark-only .scope-pill-btn {
+        color: #cbd5e1 !important;
+    }
+
+    body.dark-only .scope-pill-btn:hover,
+    html.dark-only .scope-pill-btn:hover {
+        background: rgba(196, 78, 204, 0.16) !important;
+        color: #ffffff !important;
+    }
+
     .stat-card-header {
         padding: 24px;
         background: transparent;
@@ -249,14 +306,14 @@
             <input type="hidden" id="selectedStudentId" value="">
         </div>
     </div>
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <h5 id="selectedStudentName" class="mb-0 text-primary">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <h5 id="selectedStudentName" class="mb-0 text-primary d-flex align-items-center">
             Overall Platform Usage
         </h5>
-        <div class="btn-group btn-group-sm" id="scopeFilterGroup" role="group" aria-label="Usage Scope">
-            <button type="button" class="btn btn-primary active" onclick="loadAIUsageAnalytics('all', this)">All</button>
-            <button type="button" class="btn btn-outline-primary" onclick="loadAIUsageAnalytics('admin', this)">Admin Only</button>
-            <button type="button" class="btn btn-outline-primary" onclick="loadAIUsageAnalytics('student', this)">Students Only</button>
+        <div class="scope-pill-group" id="scopeFilterGroup" role="group" aria-label="Usage Scope">
+            <button type="button" class="scope-pill-btn active" onclick="loadAIUsageAnalytics('all', this)">All</button>
+            <button type="button" class="scope-pill-btn" onclick="loadAIUsageAnalytics('admin', this)">Admin Only</button>
+            <button type="button" class="scope-pill-btn" onclick="loadAIUsageAnalytics('student', this)">Students Only</button>
         </div>
     </div>
     <!-- Stats Cards Row -->
@@ -389,6 +446,46 @@
             </div>
         </div>
     </div>
+
+    <!-- Real-Time Trends & Model Cost Distribution Row -->
+    <div class="row">
+        <!-- AI Usage Trends Over Time -->
+        <div class="col-lg-8 col-md-12">
+            <div class="card analytics-card">
+                <div class="card-header stat-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h5 class="chart-title mb-0">
+                        <i class="fa fa-line-chart text-primary"></i>
+                        AI Usage Trends Over Time
+                        <span class="badge bg-success-subtle text-success fw-semibold ms-2" style="font-size: 0.72rem;">
+                            <i class="fa fa-circle me-1" style="font-size: 7px;"></i>Live
+                        </span>
+                    </h5>
+                    <div class="scope-pill-group" id="trendGranularityGroup" role="group" aria-label="Trend Granularity">
+                        <button type="button" class="scope-pill-btn active" onclick="setTrendGranularity('daily', this)">Daily</button>
+                        <button type="button" class="scope-pill-btn" onclick="setTrendGranularity('monthly', this)">Monthly</button>
+                    </div>
+                </div>
+                <div class="card-body" style="height: 350px; position: relative;">
+                    <canvas id="usageTrendsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cost Distribution by AI Model -->
+        <div class="col-lg-4 col-md-12">
+            <div class="card analytics-card">
+                <div class="card-header stat-card-header">
+                    <h5 class="chart-title mb-0">
+                        <i class="fa fa-pie-chart text-danger"></i>
+                        Cost Distribution by AI Model
+                    </h5>
+                </div>
+                <div class="card-body" style="height: 350px; position: relative;">
+                    <canvas id="modelCostChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 <!-- Container-fluid Ends-->
 {% endblock %}
@@ -397,6 +494,8 @@
 <script>
     let allStudents = [];
     let uniqueClasses = [];
+    let currentScope = 'all';
+    let currentGranularity = 'daily';
 
     async function loadStudentsStats() {
         try {
@@ -463,11 +562,13 @@
         });
     }
 
-    async function loadClassAIUsage(className) {
-        document.getElementById('loading').style.display = 'block';
-        document.getElementById('stats-cards').style.opacity = '0.5';
+    async function loadClassAIUsage(className, silent = false) {
+        if (!silent) {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('stats-cards').style.opacity = '0.5';
+        }
         try {
-            const res = await fetch(`${API_BASE}/admin-panel/ai-stats/class/${className}`, {
+            const res = await fetch(`${API_BASE}/admin-panel/ai-stats/class/${encodeURIComponent(className)}?granularity=${encodeURIComponent(currentGranularity)}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!res.ok) throw new Error("Failed to fetch class AI usage");
@@ -478,7 +579,7 @@
             document.getElementById('stats-cards').style.opacity = '1';
             updateDashboardCards(data);
         } catch (error) {
-            showError("Error loading class stats: " + error.message);
+            if (!silent) showError("Error loading class stats: " + error.message);
         }
     }
 
@@ -511,23 +612,26 @@
         resultsDiv.style.display = 'block';
     }
 
-    async function loadAIUsageAnalytics(scope = 'all', btnEl = null) {
+    async function loadAIUsageAnalytics(scope = currentScope, btnEl = null, silent = false) {
+        currentScope = scope || 'all';
         if (btnEl) {
             document.querySelectorAll('#scopeFilterGroup button').forEach(b => {
-                b.className = 'btn btn-outline-primary';
+                b.className = 'scope-pill-btn';
             });
-            btnEl.className = 'btn btn-primary active';
+            btnEl.className = 'scope-pill-btn active';
         }
-        document.getElementById('loading').style.display = 'block';
-        document.getElementById('stats-cards').style.opacity = '0.5';
+        if (!silent) {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('stats-cards').style.opacity = '0.5';
+        }
         try {
-            const response = await fetch(`${API_BASE}/admin-panel/ai-stats/summary?scope=${encodeURIComponent(scope)}`, {
+            const response = await fetch(`${API_BASE}/admin-panel/ai-stats/summary?scope=${encodeURIComponent(currentScope)}&granularity=${encodeURIComponent(currentGranularity)}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!response.ok) throw new Error("Failed to fetch AI usage stats");
             const result = await response.json();
             const data = result.data;
-            const scopeLabel = scope === 'admin' ? 'Admin LLM Usage' : (scope === 'student' ? 'Student LLM Usage' : 'Overall Platform Usage');
+            const scopeLabel = currentScope === 'admin' ? 'Admin LLM Usage' : (currentScope === 'student' ? 'Student LLM Usage' : 'Overall Platform Usage');
             document.getElementById('selectedStudentName').innerHTML = `<i class="fa fa-globe me-2"></i> ${scopeLabel}`;
             document.getElementById('roleSplitRow').style.display = 'flex';
             document.getElementById('scopeFilterGroup').style.display = 'inline-flex';
@@ -535,15 +639,17 @@
             document.getElementById('stats-cards').style.opacity = '1';
             updateDashboardCards(data);
         } catch (error) {
-            showError("Error loading platform stats: " + error.message);
+            if (!silent) showError("Error loading platform stats: " + error.message);
         }
     }
 
-    async function loadStudentAIUsage(studentId) {
-        document.getElementById('loading').style.display = 'block';
-        document.getElementById('stats-cards').style.opacity = '0.5';
+    async function loadStudentAIUsage(studentId, silent = false) {
+        if (!silent) {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('stats-cards').style.opacity = '0.5';
+        }
         try {
-            const res = await fetch(`${API_BASE}/admin-panel/ai-stats/student/${studentId}`, {
+            const res = await fetch(`${API_BASE}/admin-panel/ai-stats/student/${encodeURIComponent(studentId)}?granularity=${encodeURIComponent(currentGranularity)}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!res.ok) throw new Error("Failed to fetch student AI usage");
@@ -555,8 +661,31 @@
             document.getElementById('stats-cards').style.opacity = '1';
             updateDashboardCards(data);
         } catch (error) {
-            showError("Error loading student stats: " + error.message);
+            if (!silent) showError("Error loading student stats: " + error.message);
         }
+    }
+
+    function refreshActiveAIView(silent = false) {
+        const studentId = document.getElementById('selectedStudentId').value;
+        const className = document.getElementById('classFilter').value;
+        if (studentId) {
+            loadStudentAIUsage(studentId, silent);
+        } else if (className) {
+            loadClassAIUsage(className, silent);
+        } else {
+            loadAIUsageAnalytics(currentScope, null, silent);
+        }
+    }
+
+    function setTrendGranularity(granularity, btnEl) {
+        currentGranularity = granularity === 'monthly' ? 'monthly' : 'daily';
+        if (btnEl) {
+            document.querySelectorAll('#trendGranularityGroup button').forEach(b => {
+                b.className = 'scope-pill-btn';
+            });
+            btnEl.className = 'scope-pill-btn active';
+        }
+        refreshActiveAIView(false);
     }
 
     function updateDashboardCards(data) {
@@ -579,6 +708,8 @@
 
         createModuleCostChart(data.module_costs);
         createModelUsageChart(data.model_tokens);
+        if (data.usage_trends) createUsageTrendsChart(data.usage_trends);
+        if (data.model_costs) createModelCostChart(data.model_costs);
     }
 
     function animateValue(id, value, isCurrency = false) {
@@ -657,7 +788,136 @@
         });
     }
 
+    let usageTrendsChartInstance = null;
+    function createUsageTrendsChart(trendData) {
+        const ctx = document.getElementById('usageTrendsChart').getContext('2d');
+        if (usageTrendsChartInstance) usageTrendsChartInstance.destroy();
+        usageTrendsChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: trendData.labels || [],
+                datasets: [
+                    {
+                        label: 'API Calls',
+                        data: trendData.calls || [],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        fill: false,
+                        pointRadius: 3,
+                        yAxisID: 'yCalls'
+                    },
+                    {
+                        label: 'Tokens',
+                        data: trendData.tokens || [],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.12)',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        fill: true,
+                        pointRadius: 3,
+                        yAxisID: 'yTokens'
+                    },
+                    {
+                        label: 'Cost (USD)',
+                        data: trendData.costs || [],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.10)',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        fill: false,
+                        pointRadius: 3,
+                        yAxisID: 'yCost'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                const val = ctx.parsed.y ?? 0;
+                                if (ctx.dataset.yAxisID === 'yCost') {
+                                    return `${ctx.dataset.label}: $${Number(val).toFixed(4)}`;
+                                }
+                                return `${ctx.dataset.label}: ${Number(val).toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    yCalls: {
+                        type: 'linear',
+                        position: 'left',
+                        beginAtZero: true,
+                        title: { display: true, text: 'API Calls' },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                    },
+                    yCost: {
+                        type: 'linear',
+                        position: 'right',
+                        beginAtZero: true,
+                        title: { display: true, text: 'Cost (USD)' },
+                        grid: { drawOnChartArea: false },
+                        ticks: {
+                            callback: function (value) { return '$' + Number(value).toFixed(2); }
+                        }
+                    },
+                    yTokens: {
+                        type: 'linear',
+                        position: 'right',
+                        beginAtZero: true,
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    let modelCostChartInstance = null;
+    function createModelCostChart(costData) {
+        const ctx = document.getElementById('modelCostChart').getContext('2d');
+        if (modelCostChartInstance) modelCostChartInstance.destroy();
+        const costs = costData.costs || [];
+        const totalCost = costs.reduce((sum, v) => sum + (Number(v) || 0), 0);
+        modelCostChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: costData.labels || [],
+                datasets: [{
+                    data: costs,
+                    backgroundColor: ['#ef4444', '#667eea', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                const val = Number(ctx.parsed || 0);
+                                const pct = totalCost > 0 ? ((val / totalCost) * 100).toFixed(1) : '0.0';
+                                return `${ctx.label}: $${val.toFixed(4)} (${pct}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
     loadAIUsageAnalytics();
     loadStudentsStats();
+    setInterval(() => refreshActiveAIView(true), 30000);
 </script>
 {% endblock %}

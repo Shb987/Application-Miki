@@ -107,6 +107,7 @@ async def get_dashboard_summary(current_admin: dict = Depends(require_permission
 @router.get("/ai-stats/student/{student_id}", response_model=Dict[str, Any])
 async def get_student_ai_summary(
     student_id: str,
+    granularity: str = "daily",
     current_admin: dict = Depends(require_permission("Analytics", "read"))
 ):
     """
@@ -221,6 +222,11 @@ async def get_student_ai_summary(
             student_info()
         )
 
+        from app.routes.admin_analysis_routes import fetch_usage_trends_and_model_costs
+        extra_charts = await fetch_usage_trends_and_model_costs(
+            {"student_id": student_id}, days=30, granularity=granularity
+        )
+
         return {
             "status": "success",
             "data": {
@@ -231,7 +237,9 @@ async def get_student_ai_summary(
                 "total_calls": calls,
                 "total_cost_usd": cost,
                 "module_costs": module_data,
-                "model_tokens": model_data
+                "model_tokens": model_data,
+                "model_costs": extra_charts["model_costs"],
+                "usage_trends": extra_charts["usage_trends"],
             }
         }
 
@@ -245,6 +253,7 @@ async def get_student_ai_summary(
 @router.get("/ai-stats/class/{class_name}", response_model=Dict[str, Any])
 async def get_class_ai_summary(
     class_name: str,
+    granularity: str = "daily",
     current_admin: dict = Depends(require_permission("Analytics", "read"))
 ):
     """
@@ -265,7 +274,9 @@ async def get_class_ai_summary(
                 "data": {
                     "total_tokens": 0, "total_calls": 0, "total_cost_usd": 0.0,
                     "module_costs": {"labels": [], "costs": []},
-                    "model_tokens": {"labels": [], "tokens": []}
+                    "model_tokens": {"labels": [], "tokens": []},
+                    "model_costs": {"labels": [], "costs": []},
+                    "usage_trends": {"granularity": granularity, "labels": [], "calls": [], "tokens": [], "costs": []},
                 }
             }
 
@@ -324,6 +335,11 @@ async def get_class_ai_summary(
             model_tokens()
         )
 
+        from app.routes.admin_analysis_routes import fetch_usage_trends_and_model_costs
+        extra_charts = await fetch_usage_trends_and_model_costs(
+            {"student_id": {"$in": student_ids}}, days=30, granularity=granularity
+        )
+
         return {
             "status": "success",
             "data": {
@@ -332,7 +348,9 @@ async def get_class_ai_summary(
                 "total_calls": calls,
                 "total_cost_usd": cost,
                 "module_costs": module_data,
-                "model_tokens": model_data
+                "model_tokens": model_data,
+                "model_costs": extra_charts["model_costs"],
+                "usage_trends": extra_charts["usage_trends"],
             }
         }
     except Exception as e:

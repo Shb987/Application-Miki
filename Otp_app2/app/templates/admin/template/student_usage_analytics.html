@@ -382,8 +382,8 @@
                     <option value="90">Last 90 Days</option>
                 </select>
 
-                <button class="btn btn-sm btn-primary shadow-sm" onclick="loadStudentAnalytics()">
-                    <i class="fa fa-refresh me-1"></i> Refresh
+                <button type="button" id="reloadAnalyticsBtn" class="btn btn-sm btn-primary shadow-sm" onclick="reloadStudentAnalytics(this)">
+                    <i class="fa fa-refresh me-1"></i> Reload
                 </button>
             </div>
         </div>
@@ -565,6 +565,34 @@
     document.addEventListener("DOMContentLoaded", function () {
         loadStudentAnalytics();
     });
+
+    async function reloadStudentAnalytics(btn) {
+        const standardEl = document.getElementById("filterStandard");
+        const daysEl = document.getElementById("filterDays");
+        const searchEl = document.getElementById("searchStudent");
+
+        if (standardEl) standardEl.value = "all";
+        if (daysEl) daysEl.value = "30";
+        if (searchEl) searchEl.value = "";
+
+        if (btn) {
+            btn.disabled = true;
+            const icon = btn.querySelector("i");
+            if (icon) icon.classList.add("fa-spin");
+        }
+
+        try {
+            await loadStudentAnalytics();
+        } finally {
+            if (btn) {
+                const icon = btn.querySelector("i");
+                if (icon) icon.classList.remove("fa-spin");
+                btn.disabled = false;
+                btn.blur();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    }
 
     async function loadStudentAnalytics() {
         const days = document.getElementById("filterDays").value;

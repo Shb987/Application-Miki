@@ -305,7 +305,7 @@
                                     <th>Target Class</th>
                                     <th>Topics</th>
                                     <th>Created At</th>
-                                    <th class="text-end">Metrics</th>
+                                    <th class="text-end" style="white-space:nowrap;">Metrics</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -392,10 +392,12 @@
                 <td><span class="badge bg-light text-dark border" style="font-weight:600;font-size:0.78rem;">${c.target_class ? 'Class ' + escapeHtml(String(c.target_class)) : 'All Classes'}</span></td>
                 <td>${tagsHtml}</td>
                 <td><span class="text-muted" style="font-size:0.82rem; white-space:nowrap;"><i data-feather="calendar" style="width:13px;height:13px;margin-right:4px;vertical-align:middle;color:#94a3b8;"></i>${escapeHtml(createdStr)}</span></td>
-                <td class="text-end">
-                    <span class="me-3" title="Views" style="color:#51bbfe; font-weight:700; font-size:0.85rem;"><i data-feather="eye" style="width:14px;height:14px;margin-right:3px;vertical-align:middle;"></i> ${c.views_count || 0}</span>
-                    <span class="me-3" title="Likes" style="color:#f73164; font-weight:700; font-size:0.85rem;"><i data-feather="heart" style="width:14px;height:14px;margin-right:3px;vertical-align:middle;"></i> ${c.likes_count || 0}</span>
-                    <span title="Shares" style="color:#7366ff; font-weight:700; font-size:0.85rem;"><i data-feather="share-2" style="width:14px;height:14px;margin-right:3px;vertical-align:middle;"></i> ${c.shares_count || 0}</span>
+                <td class="text-end" style="white-space:nowrap;">
+                    <div class="d-inline-flex align-items-center justify-content-end gap-3 flex-nowrap">
+                        <span class="d-inline-flex align-items-center gap-1" title="Views" style="color:#51bbfe; font-weight:700; font-size:0.85rem;"><i data-feather="eye" style="width:14px;height:14px;"></i> ${c.views_count || 0}</span>
+                        <span class="d-inline-flex align-items-center gap-1" title="Likes" style="color:#f73164; font-weight:700; font-size:0.85rem;"><i data-feather="heart" style="width:14px;height:14px;"></i> ${c.likes_count || 0}</span>
+                        <span class="d-inline-flex align-items-center gap-1" title="Shares" style="color:#7366ff; font-weight:700; font-size:0.85rem;"><i data-feather="share-2" style="width:14px;height:14px;"></i> ${c.shares_count || 0}</span>
+                    </div>
                 </td>
             `;
             tbody.appendChild(tr);

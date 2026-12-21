@@ -28,10 +28,19 @@ async def register_contributor(contributor: ContributorCreate, current_admin: di
 async def list_contributors(current_admin: dict = Depends(require_permission("Social Content & Contributors", "read"))):
     cursor = db.contributors.find()
     contributors = await cursor.to_list(length=100)
-    # Ensure _id is present
+
+    post_counts_pipeline = [
+        {"$match": {"contributor_id": {"$ne": None}}},
+        {"$group": {"_id": {"$toString": "$contributor_id"}, "count": {"$sum": 1}}},
+    ]
+    count_docs = await db.social_content.aggregate(post_counts_pipeline).to_list(length=None)
+    post_count_map = {str(d["_id"]): int(d.get("count", 0)) for d in count_docs}
+
+    # Ensure _id is present and attach posts_count
     for c in contributors:
         if "_id" in c:
             c["_id"] = str(c["_id"])
+        c["posts_count"] = post_count_map.get(c.get("_id", ""), 0)
     return contributors
 
 @router.get("/content")

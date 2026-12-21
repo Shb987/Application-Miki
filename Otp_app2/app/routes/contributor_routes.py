@@ -94,10 +94,12 @@ async def get_contributor_profile(contributor_id: str):
     contributor = await _find_contributor(contributor_id)
     if not contributor:
         raise HTTPException(status_code=404, detail="Contributor not found")
+    posts_count = await db.social_content.count_documents({"contributor_id": _contributor_id_filter(contributor_id)})
     return {
         "contributor_id": str(contributor["_id"]),
         "name": contributor.get("name") or contributor.get("username") or "Contributor",
         "username": contributor.get("username", ""),
+        "posts_count": posts_count,
     }
 
 @router.get("/content")

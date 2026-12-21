@@ -306,6 +306,7 @@
                                     <th>Topics</th>
                                     <th>Created At</th>
                                     <th class="text-end" style="white-space:nowrap;">Metrics</th>
+                                    <th class="text-end" style="white-space:nowrap;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -314,6 +315,25 @@
                         </table>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Social Post Modal -->
+<div class="modal fade" id="viewPostModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 18px; overflow: hidden;">
+            <div class="modal-header text-white border-0" style="background: linear-gradient(135deg, #7366ff, #51bbfe); padding: 18px 24px;">
+                <div>
+                    <h5 class="modal-title fw-bold text-white mb-1" id="viewPostModalTitle">Post Details</h5>
+                    <div class="small text-white-50" id="viewPostModalMeta"></div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4" id="viewPostModalBody"></div>
+            <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                <button type="button" class="btn btn-light px-4 fw-semibold" data-bs-dismiss="modal" style="border-radius: 10px;">Close</button>
             </div>
         </div>
     </div>
@@ -333,7 +353,7 @@
 
     async function loadContent() {
         const tbody = document.querySelector('#contentTable tbody');
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="7" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted" style="font-size:0.85rem;">Loading content feed...</p></td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="8" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted" style="font-size:0.85rem;">Loading content feed...</p></td></tr>';
 
         try {
             const authToken = window.token || localStorage.getItem("admin_token");
@@ -349,7 +369,7 @@
 
         } catch (err) {
             console.error(err);
-            tbody.innerHTML = '<tr class="empty-row"><td colspan="7" class="text-center text-danger py-4"><i data-feather="alert-circle" class="me-1"></i> Failed to load published content.</td></tr>';
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="8" class="text-center text-danger py-4"><i data-feather="alert-circle" class="me-1"></i> Failed to load published content.</td></tr>';
             feather.replace();
         }
     }
@@ -359,7 +379,7 @@
         tbody.innerHTML = '';
         
         if (!contents || contents.length === 0) {
-            tbody.innerHTML = '<tr class="empty-row"><td colspan="7" class="text-center text-muted py-5"><i data-feather="file-off" style="width:32px;height:32px;display:block;margin:0 auto 8px;opacity:0.5;"></i>No social content has been published yet.</td></tr>';
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="8" class="text-center text-muted py-5"><i data-feather="file-off" style="width:32px;height:32px;display:block;margin:0 auto 8px;opacity:0.5;"></i>No social content has been published yet.</td></tr>';
             feather.replace();
             return;
         }
@@ -399,6 +419,11 @@
                         <span class="d-inline-flex align-items-center gap-1" title="Shares" style="color:#7366ff; font-weight:700; font-size:0.85rem;"><i data-feather="share-2" style="width:14px;height:14px;"></i> ${c.shares_count || 0}</span>
                     </div>
                 </td>
+                <td class="text-end" style="white-space:nowrap;">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-circle d-inline-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;" title="View Post" aria-label="View Post" onclick="viewPostDetails('${escapeHtml(String(c._id || ''))}')">
+                        <i data-feather="eye" style="width:15px;height:15px;"></i>
+                    </button>
+                </td>
             `;
             tbody.appendChild(tr);
         });
@@ -418,6 +443,65 @@
             (c.skill_tags && c.skill_tags.some(t => t.toLowerCase().includes(query)))
         );
         renderContentTable(filtered);
+    }
+
+    function viewPostDetails(postId) {
+        const post = allContentCache.find(item => String(item._id) === String(postId));
+        if (!post) return;
+
+        let createdStr = '—';
+        if (post.created_at) {
+            let iso = String(post.created_at).trim();
+            if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(iso)) {
+                iso = iso.replace(' ', 'T') + 'Z';
+            }
+            const d = new Date(iso);
+            if (!isNaN(d.getTime())) {
+                createdStr = d.toLocaleString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                });
+            }
+        }
+
+        const tagsHtml = (post.skill_tags || []).map(t => `<span class="tag-badge">${escapeHtml(t)}</span>`).join('') || '<span class="text-muted small">None</span>';
+        const mediaType = (post.media_type || 'text').toLowerCase();
+        const targetClass = post.target_class ? `Class ${escapeHtml(String(post.target_class))}` : 'All Classes';
+        const targetAge = post.target_age ? escapeHtml(String(post.target_age)) : 'All Ages';
+
+        let mediaBlock = '';
+        if (post.media_url) {
+            if (mediaType === 'image') {
+                mediaBlock = `<div class="mb-3 text-center"><img src="${escapeHtml(post.media_url)}" alt="${escapeHtml(post.title || 'Post image')}" class="img-fluid rounded-3 border" style="max-height: 320px; object-fit: contain;"></div>`;
+            } else {
+                mediaBlock = `<div class="mb-3"><a href="${escapeHtml(post.media_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill">Open Attached Media</a></div>`;
+            }
+        }
+
+        document.getElementById('viewPostModalTitle').textContent = post.title || 'Untitled Post';
+        document.getElementById('viewPostModalMeta').textContent = `By ${post.contributor_name || 'Unknown'} • ${createdStr}`;
+        document.getElementById('viewPostModalBody').innerHTML = `
+            <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+                <span class="format-badge ${mediaType === 'image' ? 'image' : (mediaType === 'video' ? 'video' : 'text')}">${escapeHtml(mediaType)}</span>
+                <span class="badge bg-light text-dark border">${targetClass}</span>
+                <span class="badge bg-light text-dark border">Age: ${targetAge}</span>
+                <span class="ms-auto d-inline-flex align-items-center gap-3 small fw-bold">
+                    <span style="color:#51bbfe;"><i data-feather="eye" style="width:14px;height:14px;vertical-align:middle;"></i> ${post.views_count || 0}</span>
+                    <span style="color:#f73164;"><i data-feather="heart" style="width:14px;height:14px;vertical-align:middle;"></i> ${post.likes_count || 0}</span>
+                    <span style="color:#7366ff;"><i data-feather="share-2" style="width:14px;height:14px;vertical-align:middle;"></i> ${post.shares_count || 0}</span>
+                </span>
+            </div>
+            ${mediaBlock}
+            <div class="p-3 rounded-3 border mb-3" style="white-space: pre-wrap; line-height: 1.65;">${escapeHtml(post.description || 'No description provided.')}</div>
+            <div><span class="small fw-semibold text-muted me-2">Topics:</span>${tagsHtml}</div>
+        `;
+        if (typeof feather !== 'undefined') feather.replace();
+        new bootstrap.Modal(document.getElementById('viewPostModal')).show();
     }
 
     function escapeHtml(str) {

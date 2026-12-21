@@ -745,6 +745,7 @@
                                     <th>Contributor</th>
                                     <th>Username</th>
                                     <th>Status</th>
+                                    <th>Posts</th>
                                     <th>Joined On</th>
                                     <th class="text-end">Actions</th>
                                 </tr>
@@ -951,7 +952,7 @@
 
     async function loadContributors() {
         const tbody = document.querySelector('#contributorsTable tbody');
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="5" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted" style="font-size:0.85rem;">Loading contributors...</p></td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="6" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted" style="font-size:0.85rem;">Loading contributors...</p></td></tr>';
 
         try {
             const authToken = window.token || localStorage.getItem("admin_token");
@@ -968,7 +969,7 @@
 
         } catch (err) {
             console.error(err);
-            tbody.innerHTML = '<tr class="empty-row"><td colspan="5" class="text-center text-danger py-4"><i data-feather="alert-circle" class="me-1"></i> Failed to load contributors.</td></tr>';
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="6" class="text-center text-danger py-4"><i data-feather="alert-circle" class="me-1"></i> Failed to load contributors.</td></tr>';
             feather.replace();
         }
     }
@@ -984,7 +985,7 @@
         tbody.innerHTML = '';
 
         if (contributors.length === 0) {
-            tbody.innerHTML = '<tr class="empty-row"><td colspan="5" class="text-center text-muted py-5"><i data-feather="user-x" style="width:32px;height:32px;display:block;margin:0 auto 8px;opacity:0.5;"></i>No contributors found.</td></tr>';
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="6" class="text-center text-muted py-5"><i data-feather="user-x" style="width:32px;height:32px;display:block;margin:0 auto 8px;opacity:0.5;"></i>No contributors found.</td></tr>';
             feather.replace();
             return;
         }
@@ -1025,6 +1026,9 @@
                     <span class="status-badge-pill ${statusClass}">
                         <span class="status-dot"></span> ${statusText}
                     </span>
+                </td>
+                <td>
+                    <span class="badge rounded-pill bg-light text-primary border px-3 py-1 fw-bold" style="font-size:0.82rem;">${c.posts_count || 0}</span>
                 </td>
                 <td><span class="text-muted contributor-date" style="font-size:0.88rem;"><i data-feather="calendar" style="width:13px;height:13px;margin-right:4px;vertical-align:middle;color:#a0aec0;"></i>${joinedStr}</span></td>
                 <td class="text-end">

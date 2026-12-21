@@ -64,8 +64,6 @@ async def _resolve_contributor_names(contents: List[Dict[str, Any]]) -> None:
 @router.get("/feed", response_model=List[Dict[str, Any]])
 async def get_social_feed(
     student_id: str,
-    skip: int = Query(0, ge=0, description="Number of items to skip"),
-    limit: int = Query(20, ge=1, le=100, description="Maximum number of items to return")
 ):
     try:
         s_oid = ObjectId(student_id)
@@ -87,8 +85,8 @@ async def get_social_feed(
             {"target_class": None}
         ]
         
-    cursor = db.social_content.find(query).sort("created_at", -1).skip(skip).limit(limit)
-    contents = await cursor.to_list(length=limit)
+    cursor = db.social_content.find(query).sort("created_at", -1)
+    contents = await cursor.to_list(length=None)
     
     # Convert ObjectId to string for all content items
     for c in contents:

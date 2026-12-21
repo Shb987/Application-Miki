@@ -314,6 +314,12 @@
             <div>
                 <h2 id="workspaceTitle">My Workspace</h2>
                 <p>Create, manage, and monitor your educational posts on Miki Social.</p>
+                <div class="mt-2">
+                    <span class="badge rounded-pill d-inline-flex align-items-center gap-1" style="background: rgba(255,255,255,0.2); color: #ffffff; font-size: 0.85rem; padding: 6px 14px; font-weight: 600;">
+                        <i data-feather="file-text" style="width: 14px; height: 14px;"></i>
+                        <span id="contributorPostCount">0</span> Published Posts
+                    </span>
+                </div>
             </div>
             <button class="btn btn-banner-create" data-bs-toggle="modal" data-bs-target="#addContentModal">
                 <i data-feather="plus-circle" style="width: 18px; height: 18px; color: #603CD8;"></i> Create Post
@@ -543,6 +549,10 @@
                         localStorage.setItem("contributor_name", profile.name);
                         document.getElementById("workspaceTitle").textContent = profile.name;
                     }
+                    const countEl = document.getElementById("contributorPostCount");
+                    if (countEl && typeof profile.posts_count === "number") {
+                        countEl.textContent = profile.posts_count;
+                    }
                 }
             } catch (err) {
                 console.warn("Could not load contributor profile", err);
@@ -550,6 +560,9 @@
         }
 
         async function loadContent(reset = false) {
+            if (reset) {
+                loadContributorProfile();
+            }
             const grid = document.getElementById("contentGrid");
             if (reset) {
                 currentSkip = 0;

@@ -1,6 +1,7 @@
 import uuid
 import os
 import re
+import hashlib
 import datetime
 import base64
 import asyncio
@@ -199,7 +200,8 @@ Output ONLY the clean ideal answer sentence, nothing else."""
         gen_res = await client.chat.completions.create(
             model=model,
             messages=[{"role": "user", "content": prompt}],
-            temperature=0.2,
+            temperature=0,
+            seed=42,
             max_tokens=250
         )
         ans = gen_res.choices[0].message.content.strip()
@@ -296,6 +298,8 @@ OUTPUT FORMAT (STRICT JSON OBJECT):
             messages=[
                 {"role": "user", "content": content_payload}
             ],
+            temperature=0,
+            seed=42,
             max_tokens=4000,
             response_format={"type": "json_object"}
         )
@@ -632,7 +636,8 @@ Return JSON only in this exact structure:
             response = await client.chat.completions.create(
                 model=model,
                 messages=[{"role": "user", "content": prompt}],
-                temperature=0.3,
+                temperature=0,
+                seed=42,
                 response_format={"type": "json_object"}
             )
 
@@ -875,7 +880,8 @@ If all questions were "[Not Attempted]", reflect that honestly.
         response = await client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[{"role": "user", "content": prompt}],
-            temperature=0.2,
+            temperature=0,
+            seed=42,
             response_format={"type": "json_object"}
         )
         if hasattr(response, 'usage') and response.usage:
@@ -1027,12 +1033,61 @@ def get_student_answer_for_question(student_answers: Dict[str, str], q_number: i
     return "[Not Attempted]"
 
 
-async def process_evaluation_background(eval_oid: str, paper_id: str, student_id: str, saved_file_paths: List[str], model: str = "gpt-4o-mini"):
+def _compute_submission_hash(paper_id: str, model: str, file_bytes_list: List[bytes]) -> str:
+    hasher = hashlib.sha256()
+    hasher.update(str(paper_id or "").strip().encode("utf-8"))
+    hasher.update(b"|")
+    hasher.update(str(model or "gpt-4o-mini").strip().encode("utf-8"))
+    for raw in file_bytes_list:
+        hasher.update(b"|")
+        hasher.update(hashlib.sha256(raw).digest())
+    return hasher.hexdigest()
+
+
+async def process_evaluation_background(eval_oid: str, paper_id: str, student_id: str, saved_file_paths: List[str], model: str = "gpt-4o-mini", submission_hash: Optional[str] = None):
     evaluation_status = "FAILED"
     total_score = 0
     max_total = 0
 
     try:
+        # 1. Reuse completed evaluation if an identical submission finished concurrently
+        if submission_hash and ObjectId.is_valid(student_id):
+            cached_eval = await db.evaluations.find_one(
+                {
+                    "_id": {"$ne": ObjectId(eval_oid)},
+                    "student_id": ObjectId(student_id),
+                    "paper_id": paper_id,
+                    "submission_hash": submission_hash,
+                    "status": "COMPLETED",
+                },
+                sort=[("_id", -1)],
+            )
+            if cached_eval:
+                evaluation_status = "COMPLETED"
+                total_score = cached_eval.get("total_score", 0)
+                max_total = cached_eval.get("max_total", 0)
+                is_valid_paper = True
+                await db.evaluations.update_one(
+                    {"_id": ObjectId(eval_oid)},
+                    {
+                        "$set": {
+                            "status": "COMPLETED",
+                            "subject": cached_eval.get("subject", "General"),
+                            "standard": cached_eval.get("standard", ""),
+                            "chapters_used": cached_eval.get("chapters_used", []),
+                            "total_score": total_score,
+                            "max_total": max_total,
+                            "score_pct": cached_eval.get("score_pct", 0.0),
+                            "grade": cached_eval.get("grade", "D"),
+                            "detailed_results": cached_eval.get("detailed_results", []),
+                            "section_performance": cached_eval.get("section_performance", {}),
+                            "topic_analysis": cached_eval.get("topic_analysis", {}),
+                            "cached_from_evaluation_id": str(cached_eval["_id"]),
+                            "completed_at": get_ist_now().isoformat(),
+                        }
+                    },
+                )
+                return
         # 2. Fetch paper
         p_str = str(paper_id).strip()
         paper_doc = await db.generated_papers.find_one({"paper.paper_id": p_str})
@@ -1372,38 +1427,108 @@ async def evaluate_answersheet(
     saved_file_paths = []
     
     try:
-        # 1. Save files locally (must be done in main thread to await UploadFile)
-        os.makedirs("temp", exist_ok=True)
-        for file in files:
-            ext = file.filename.split(".")[-1]
-            path = f"temp/{uuid.uuid4()}.{ext}"
-            with open(path, "wb") as f:
-                f.write(await file.read())
-            saved_file_paths.append(path)
-
         try:
             s_oid = ObjectId(student_id)
         except:
             raise HTTPException(status_code=400, detail="Invalid student ID format (must be 24-char hex)")
 
-        # 2. Create Initial DB Record
+        # 1. Read uploaded files & compute deterministic submission hash
+        file_payloads = []
+        for file in files:
+            content_bytes = await file.read()
+            ext = (file.filename or "jpg").split(".")[-1]
+            file_payloads.append((ext, content_bytes))
+
+        submission_hash = _compute_submission_hash(
+            paper_id, model, [b for _, b in file_payloads]
+        )
+
+        # 2. If identical answer paper for the same question paper was already evaluated, reuse exact result
+        cached_eval = await db.evaluations.find_one(
+            {
+                "student_id": s_oid,
+                "paper_id": paper_id,
+                "submission_hash": submission_hash,
+                "status": "COMPLETED",
+            },
+            sort=[("_id", -1)],
+        )
+        if cached_eval:
+            now_iso = get_ist_now().isoformat()
+            cached_record = {
+                "paper_id": paper_id,
+                "student_id": s_oid,
+                "submission_hash": submission_hash,
+                "status": "COMPLETED",
+                "subject": cached_eval.get("subject", "General"),
+                "standard": cached_eval.get("standard", ""),
+                "chapters_used": cached_eval.get("chapters_used", []),
+                "total_score": cached_eval.get("total_score", 0),
+                "max_total": cached_eval.get("max_total", 0),
+                "score_pct": cached_eval.get("score_pct", 0.0),
+                "grade": cached_eval.get("grade", "D"),
+                "detailed_results": cached_eval.get("detailed_results", []),
+                "section_performance": cached_eval.get("section_performance", {}),
+                "topic_analysis": cached_eval.get("topic_analysis", {}),
+                "cached_from_evaluation_id": str(cached_eval["_id"]),
+                "created_at": now_iso,
+                "completed_at": now_iso,
+            }
+            result = await db.evaluations.insert_one(cached_record)
+            eval_oid = str(result.inserted_id)
+
+            try:
+                await create_notification(
+                    db=db,
+                    user_id=str(s_oid),
+                    title="Evaluation Completed",
+                    message=f"Your evaluation is complete. Score: {cached_record['total_score']}/{cached_record['max_total']}.",
+                    notification_type="evaluation_completed",
+                    extra_data={"evaluation_id": eval_oid},
+                )
+            except Exception as n_err:
+                print("Notification error:", n_err)
+
+            return JSONResponse(
+                status_code=200,
+                content={
+                    "status": True,
+                    "message": "Evaluation completed.",
+                    "data": {
+                        "evaluation_id": eval_oid,
+                        "status": "COMPLETED",
+                    },
+                },
+            )
+
+        # 3. Save files locally for background OCR/grading
+        os.makedirs("temp", exist_ok=True)
+        for ext, content_bytes in file_payloads:
+            path = f"temp/{uuid.uuid4()}.{ext}"
+            with open(path, "wb") as f:
+                f.write(content_bytes)
+            saved_file_paths.append(path)
+
+        # 4. Create Initial DB Record
         initial_evaluation_data = {
             "paper_id": paper_id,
             "student_id": s_oid,
+            "submission_hash": submission_hash,
             "status": "PROCESSING",
             "created_at": get_ist_now().isoformat()
         }
         result = await db.evaluations.insert_one(initial_evaluation_data)
         eval_oid = str(result.inserted_id)
 
-        # 3. Add Background Task
+        # 5. Add Background Task
         background_tasks.add_task(
             process_evaluation_background,
             eval_oid,
             paper_id,
             str(s_oid), # Convert ObjectId to str for safety in background task args
             saved_file_paths,
-            model
+            model,
+            submission_hash
         )
 
         return JSONResponse(

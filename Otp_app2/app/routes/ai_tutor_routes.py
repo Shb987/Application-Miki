@@ -165,9 +165,9 @@ async def _call_openai_with_retry(
             last_exc = exc
             err_type = type(exc).__name__
             non_retryable = _is_non_retryable_openai_error(exc)
-            is_transient = isinstance(exc, (APITimeoutError, APIConnectionError, InternalServerError))
+            is_transient = isinstance(exc, (APITimeoutError, APIConnectionError, InternalServerError, RateLimitError))
             logger.warning(
-                "llmops_call status=error action=%s model=%s student=%s latency_ms=%s attempt=%s error_type=%s retryable=%s",
+                "llmops_call status=error action=%s model=%s student=%s latency_ms=%s attempt=%s error_type=%s retryable=%s quota_exhausted=%s",
                 action_type,
                 model,
                 student_id,
@@ -175,10 +175,12 @@ async def _call_openai_with_retry(
                 attempt + 1,
                 err_type,
                 (not non_retryable and is_transient and attempt < max_retries),
+                (isinstance(exc, RateLimitError) and non_retryable),
             )
             if non_retryable or not is_transient or attempt >= max_retries:
                 raise
-            await asyncio.sleep(0.2 * (attempt + 1))
+            backoff = 0.6 * (attempt + 1) if isinstance(exc, RateLimitError) else 0.2 * (attempt + 1)
+            await asyncio.sleep(backoff)
     raise last_exc
 
 
@@ -702,17 +704,33 @@ async def chat_with_tutor(
 
         # 7. Generate Response (refund reserved quota on failure)
         try:
-            response = await _call_openai_with_retry(
-                lambda: client.chat.completions.create(
+            try:
+                response = await _call_openai_with_retry(
+                    lambda: client.chat.completions.create(
+                        model="gpt-4o",
+                        messages=messages_context,
+                        temperature=0.7,
+                    ),
+                    student_id=student_id,
+                    action_type="AI Tutor",
                     model="gpt-4o",
-                    messages=messages_context,
-                    temperature=0.7,
-                ),
-                student_id=student_id,
-                action_type="AI Tutor",
-                model="gpt-4o",
-                max_retries=2,
-            )
+                    max_retries=2,
+                )
+            except RateLimitError as primary_rl_err:
+                if _is_non_retryable_openai_error(primary_rl_err):
+                    raise
+                logger.warning("ai_tutor_fallback_to_mini student=%s", student_id)
+                response = await _call_openai_with_retry(
+                    lambda: client.chat.completions.create(
+                        model="gpt-4o-mini",
+                        messages=messages_context,
+                        temperature=0.7,
+                    ),
+                    student_id=student_id,
+                    action_type="AI Tutor",
+                    model="gpt-4o-mini",
+                    max_retries=1,
+                )
             ai_reply = (response.choices[0].message.content or "").strip()
             if not ai_reply:
                 raise ValueError("Empty response from AI model")
@@ -722,7 +740,12 @@ async def chat_with_tutor(
                 quota_reserved = False
             logger.error("ai_tutor_generation_failed student=%s err=%s", student_id, type(ai_err).__name__)
             if isinstance(ai_err, RateLimitError):
-                raise HTTPException(status_code=503, detail="AI Tutor is temporarily unavailable due to quota/rate limits. Please try again later.")
+                if _is_non_retryable_openai_error(ai_err):
+                    raise HTTPException(
+                        status_code=503,
+                        detail="AI Tutor is temporarily unavailable because OpenAI API credits are exhausted. Please top up billing or update OPENAI_API_KEY.",
+                    )
+                raise HTTPException(status_code=503, detail="AI Tutor is temporarily unavailable due to rate limits. Please try again in a moment.")
             if isinstance(ai_err, (AuthenticationError, PermissionDeniedError)):
                 raise HTTPException(status_code=503, detail="AI Tutor service configuration error.")
             raise HTTPException(status_code=502, detail="AI Tutor is temporarily unable to respond. Your question quota was not deducted.")

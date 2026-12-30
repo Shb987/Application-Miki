@@ -6,6 +6,7 @@ from bson import ObjectId
 from openai import AsyncOpenAI
 from app.core.database import db
 from app.services.web_search_service import execute_web_search, rank_source
+from app.services.qa_feed_service import lookup_qa_feed
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +26,11 @@ class AITutorService:
         return await execute_web_search(query)
 
     async def get_relevant_context(self, student_class: str, query: str) -> str:
-        """Retrieves relevant textbook content using Vector Search."""
+        """Retrieves relevant textbook content using local probable Q&A first, then Vector Search."""
+        qa_hit = await lookup_qa_feed(query, student_class=student_class)
+        if qa_hit and qa_hit.get("answer"):
+            return f"[QA KNOWLEDGE: {qa_hit.get('subject', 'General')}]\n{qa_hit['answer']}\n"
+
         logger.info(f"🔍 Searching Textbook Context for Class {student_class}...")
         
         # 1. Generate Embedding
@@ -45,10 +50,11 @@ class AITutorService:
             logger.error(f"Embedding Error: {e}")
             return ""
 
-        # 2. Fetch Chapters
+        # 2. Fetch Chapters with projection
         try:
-            cursor = db.textbook_chapters.find({"standard": str(student_class)})
-            chapters = await cursor.to_list(length=None)
+            projection = {"_id": 0, "chapter_title": 1, "subject": 1, "content": 1, "vector": 1, "passage_index": 1}
+            cursor = db.textbook_chapters.find({"standard": str(student_class)}, projection)
+            chapters = await cursor.to_list(length=500)
         except Exception as e:
             logger.error(f"Database Error: {e}")
             return ""

@@ -24,6 +24,11 @@ from bson import ObjectId
 from app.utils.ai_usage_logger import log_ai_usage
 from app.utils.usage_guard import check_and_use_quota, reserve_quota, refund_quota
 from app.services.web_search_service import execute_web_search, rank_source
+from app.services.qa_feed_service import (
+    is_time_sensitive_query,
+    lookup_qa_feed,
+    set_cached_qa_answer,
+)
 import numpy as np
 
 logger = logging.getLogger(__name__)
@@ -369,7 +374,7 @@ async def get_relevant_context(student_class: str, query: str, student_id: str =
     try:
         cursor = db.textbook_chapters.find(
             {"standard": str(student_class)},
-            {"subject": 1, "chapter_title": 1, "content": 1, "vector": 1, "passage_index": 1},
+            {"_id": 0, "subject": 1, "chapter_title": 1, "content": 1, "vector": 1, "passage_index": 1},
         )
         chapters = await cursor.to_list(length=RAG_MAX_CHAPTERS)
     except Exception as e:
@@ -531,6 +536,18 @@ async def chat_with_tutor(
             "source": "SESSION_END",
         }
 
+    # ⚡ Fast Local Probable Q&A + QA Cache Lookup (Zero OpenAI cost)
+    qa_hit = await lookup_qa_feed(user_message, student_class=student_class)
+    if qa_hit and qa_hit.get("answer"):
+        result_payload = {
+            "status": "success",
+            "student_id": student_id,
+            "reply": qa_hit["answer"],
+            "source": qa_hit.get("source", "PROBABLE_QA"),
+        }
+        _recent_replies[dedup_key] = (time.monotonic(), result_payload)
+        return result_payload
+
     # 2. Determine Teacher Persona (Adaptive Tone)
     try:
         class_num = int(student_class)
@@ -607,18 +624,23 @@ async def chat_with_tutor(
                     }
                 raise
 
-        if intent == "TEXTBOOK":
-            rag_context = await get_relevant_context(student_class, user_message, student_id=student_id)
-            if rag_context:
-                source_type = "TEXTBOOK"
+        async def _fetch_context() -> tuple[str, str]:
+            if intent == "TEXTBOOK":
+                ctx = await get_relevant_context(student_class, user_message, student_id=student_id)
+                return ctx, ("TEXTBOOK" if ctx else "GENERAL KNOWLEDGE")
+            if intent == "WEB":
+                try:
+                    ctx = await search_web(user_message)
+                except Exception as web_err:
+                    logger.warning("web_search_error student=%s err=%s", student_id, type(web_err).__name__)
+                    ctx = ""
+                return ctx, ("REALTIME_WEB" if ctx else "REALTIME_WEB (UNVERIFIED)")
+            return "", "GENERAL KNOWLEDGE"
 
-        elif intent == "WEB":
-            try:
-                rag_context = await search_web(user_message)
-            except Exception as web_err:
-                logger.warning("web_search_error student=%s err=%s", student_id, type(web_err).__name__)
-                rag_context = ""
-            source_type = "REALTIME_WEB" if rag_context else "REALTIME_WEB (UNVERIFIED)"
+        (rag_context, source_type), history_obj = await asyncio.gather(
+            _fetch_context(),
+            db.ai_tutor_chats.find_one({"student_id": student_id}),
+        )
 
         current_year = datetime.now().year
 
@@ -671,11 +693,10 @@ async def chat_with_tutor(
 
         messages_context = [{"role": "system", "content": system_prompt}]
 
-        # 5. Chat History (Context Window)
-        history_obj = await db.ai_tutor_chats.find_one({"student_id": student_id})
+        # 5. Chat History (Context Window — fetched concurrently above)
         if history_obj:
             recent_msgs = [
-                m for m in (history_obj.get("messages") or [])[-6:]
+                m for m in (history_obj.get("messages") or [])[-4:]
                 if isinstance(m, dict) and m.get("role") in ("user", "assistant") and m.get("content")
             ]
             for m in recent_msgs:
@@ -709,7 +730,8 @@ async def chat_with_tutor(
                     lambda: client.chat.completions.create(
                         model="gpt-4o",
                         messages=messages_context,
-                        temperature=0.7,
+                        temperature=0.6,
+                        max_tokens=500,
                     ),
                     student_id=student_id,
                     action_type="AI Tutor",
@@ -724,7 +746,8 @@ async def chat_with_tutor(
                     lambda: client.chat.completions.create(
                         model="gpt-4o-mini",
                         messages=messages_context,
-                        temperature=0.7,
+                        temperature=0.6,
+                        max_tokens=500,
                     ),
                     student_id=student_id,
                     action_type="AI Tutor",
@@ -750,7 +773,10 @@ async def chat_with_tutor(
                 raise HTTPException(status_code=503, detail="AI Tutor service configuration error.")
             raise HTTPException(status_code=502, detail="AI Tutor is temporarily unable to respond. Your question quota was not deducted.")
 
-        # 8. Save Conversation (bounded & deduplicated)
+        # 8. Cache non-time-sensitive answers & save Conversation (bounded & deduplicated)
+        if source_type in ("TEXTBOOK", "GENERAL KNOWLEDGE") and not is_time_sensitive_query(user_message):
+            set_cached_qa_answer(user_message, student_class, ai_reply, source_type)
+
         new_messages = [
             {"role": "user", "content": user_message, "timestamp": datetime.now(timezone.utc)},
             {"role": "assistant", "content": ai_reply, "timestamp": datetime.now(timezone.utc)},

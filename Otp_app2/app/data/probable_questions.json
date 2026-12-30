@@ -1,0 +1,415 @@
+{
+  "version": "1.0",
+  "description": "Local probable Q&A knowledge base for MIKI AI Chatbot and Voice Assistant.",
+  "entries": [
+    {
+      "id": "greet_hello",
+      "class": "all",
+      "subject": "General",
+      "topic": "Greetings",
+      "category": "greeting",
+      "questions": [
+        "hello",
+        "hi",
+        "hey",
+        "hello miki",
+        "hi miki",
+        "hey miki",
+        "hii",
+        "hai"
+      ],
+      "keywords": ["hello", "hi", "hey", "miki"],
+      "answer": "Hello! I am Miki, your AI learning companion. How can I help you with your studies today?"
+    },
+    {
+      "id": "greet_morning",
+      "class": "all",
+      "subject": "General",
+      "topic": "Greetings",
+      "category": "greeting",
+      "questions": [
+        "good morning",
+        "good morning miki"
+      ],
+      "keywords": ["good morning"],
+      "answer": "Good morning! Ready to learn something new today? Ask me any question from your subjects."
+    },
+    {
+      "id": "greet_afternoon",
+      "class": "all",
+      "subject": "General",
+      "topic": "Greetings",
+      "category": "greeting",
+      "questions": [
+        "good afternoon",
+        "good afternoon miki"
+      ],
+      "keywords": ["good afternoon"],
+      "answer": "Good afternoon! What topic or subject would you like to study right now?"
+    },
+    {
+      "id": "greet_evening",
+      "class": "all",
+      "subject": "General",
+      "topic": "Greetings",
+      "category": "greeting",
+      "questions": [
+        "good evening",
+        "good evening miki"
+      ],
+      "keywords": ["good evening"],
+      "answer": "Good evening! Let me know which chapter, concept, or doubt you would like help with."
+    },
+    {
+      "id": "greet_how_are_you",
+      "class": "all",
+      "subject": "General",
+      "topic": "Greetings",
+      "category": "greeting",
+      "questions": [
+        "how are you",
+        "how are you miki",
+        "how do you do"
+      ],
+      "keywords": ["how are you"],
+      "answer": "I am doing great, thank you for asking! I am ready to help you with your studies. What would you like to learn?"
+    },
+    {
+      "id": "greet_thanks",
+      "class": "all",
+      "subject": "General",
+      "topic": "Greetings",
+      "category": "greeting",
+      "questions": [
+        "thank you",
+        "thanks",
+        "thank you miki",
+        "thanks miki",
+        "thank you so much"
+      ],
+      "keywords": ["thank", "thanks"],
+      "answer": "You are very welcome! Feel free to ask anytime if you have more questions."
+    },
+    {
+      "id": "miki_identity",
+      "class": "all",
+      "subject": "General",
+      "topic": "MIKI Identity",
+      "category": "identity",
+      "questions": [
+        "what is miki",
+        "who is miki",
+        "who are you",
+        "what is the full form of miki",
+        "miki full form",
+        "who is mickey",
+        "what is mickey",
+        "tell me about miki"
+      ],
+      "keywords": ["miki", "full form", "who are you"],
+      "answer": "MIKI stands for Mentoring Intelligence for Key Insights. It is a Generative AI-powered educational platform developed by Logiprompt Techno Solutions India Pvt. Ltd. in Trivandrum, Kerala, India, to help school students with tutoring, voice learning, exam practice, and interactive study tools."
+    },
+    {
+      "id": "miki_company_team",
+      "class": "all",
+      "subject": "General",
+      "topic": "MIKI Team",
+      "category": "identity",
+      "questions": [
+        "who built miki",
+        "who created miki",
+        "who developed miki",
+        "who made miki",
+        "which company built miki",
+        "who owns miki",
+        "tell me about logiprompt techno solutions"
+      ],
+      "keywords": ["built", "created", "developed", "logiprompt", "company"],
+      "answer": "MIKI was developed by Logiprompt Techno Solutions India Pvt. Ltd., based in Trivandrum, Kerala, India. The company is led by CEO Rajeev Raju and Chief of Operations Aneesh Ramachandran, with the AI and Data Science team (Shihab, Akhila, Akhil, and Varsha) and Application Development team (Sourav)."
+    },
+    {
+      "id": "sci_photosynthesis",
+      "class": "1-10",
+      "subject": "Science",
+      "topic": "Plant Nutrition",
+      "category": "textbook",
+      "questions": [
+        "what is photosynthesis",
+        "define photosynthesis",
+        "explain photosynthesis",
+        "how do plants make food"
+      ],
+      "keywords": ["photosynthesis", "plants make food"],
+      "answer": "Photosynthesis is the process by which green plants make their own food using sunlight, carbon dioxide from the air, and water from the soil. Chlorophyll in the leaves traps sunlight to convert water and carbon dioxide into glucose (food) and releases oxygen."
+    },
+    {
+      "id": "sci_states_of_matter",
+      "class": "1-8",
+      "subject": "Science",
+      "topic": "Matter",
+      "category": "textbook",
+      "questions": [
+        "what are the three states of matter",
+        "states of matter",
+        "difference between solid liquid and gas",
+        "explain solid liquid gas"
+      ],
+      "keywords": ["states of matter", "solid", "liquid", "gas"],
+      "answer": "The three common states of matter are solid, liquid, and gas. Solids have a fixed shape and volume because particles are tightly packed. Liquids have a fixed volume but take the shape of their container. Gases have neither a fixed shape nor a fixed volume and spread out freely."
+    },
+    {
+      "id": "sci_water_cycle",
+      "class": "1-8",
+      "subject": "Science",
+      "topic": "Water Cycle",
+      "category": "textbook",
+      "questions": [
+        "what is water cycle",
+        "explain the water cycle",
+        "stages of water cycle"
+      ],
+      "keywords": ["water cycle", "evaporation", "condensation", "precipitation"],
+      "answer": "The water cycle is the continuous movement of water on Earth. Heat from the sun causes water to evaporate as vapour, which cools and condenses into clouds, falls back as rain or snow (precipitation), and collects in rivers, lakes, and oceans."
+    },
+    {
+      "id": "sci_solar_system",
+      "class": "1-8",
+      "subject": "Science",
+      "topic": "Astronomy",
+      "category": "textbook",
+      "questions": [
+        "how many planets are in the solar system",
+        "name the planets in the solar system",
+        "planets of the solar system"
+      ],
+      "keywords": ["planets", "solar system"],
+      "answer": "There are 8 planets in our solar system. In order from the Sun, they are Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune."
+    },
+    {
+      "id": "sci_cell_definition",
+      "class": "6-12",
+      "subject": "Science",
+      "topic": "Cell Biology",
+      "category": "textbook",
+      "questions": [
+        "what is a cell",
+        "define cell in biology",
+        "what is the basic unit of life"
+      ],
+      "keywords": ["cell", "basic unit of life"],
+      "answer": "A cell is the basic structural and functional unit of all living organisms. Every living thing is made up of one or more cells, and key parts of a typical cell include the cell membrane, cytoplasm, and nucleus."
+    },
+    {
+      "id": "sci_newton_laws",
+      "class": "8-12",
+      "subject": "Physics",
+      "topic": "Laws of Motion",
+      "category": "textbook",
+      "questions": [
+        "explain newtons laws of motion",
+        "what are newtons three laws of motion",
+        "newtons laws of motion"
+      ],
+      "keywords": ["newton", "laws of motion"],
+      "answer": "Newton's three laws of motion describe how forces affect objects: First Law (Inertia) states an object stays at rest or uniform motion unless acted on by an external force. Second Law states Force equals mass times acceleration (F = m x a). Third Law states every action has an equal and opposite reaction."
+    },
+    {
+      "id": "sci_ohms_law",
+      "class": "8-12",
+      "subject": "Physics",
+      "topic": "Electricity",
+      "category": "textbook",
+      "questions": [
+        "what is ohms law",
+        "state ohms law",
+        "define ohms law"
+      ],
+      "keywords": ["ohm", "ohms law", "voltage", "current"],
+      "answer": "Ohm's Law states that the electric current flowing through a metallic conductor is directly proportional to the potential difference (voltage) across its ends, provided temperature remains constant. Mathematically, V = I x R, where V is voltage, I is current, and R is resistance."
+    },
+    {
+      "id": "sci_acids_bases_ph",
+      "class": "6-12",
+      "subject": "Chemistry",
+      "topic": "Acids, Bases and Salts",
+      "category": "textbook",
+      "questions": [
+        "what is ph scale",
+        "difference between acid and base",
+        "what are acids and bases"
+      ],
+      "keywords": ["acid", "base", "ph scale"],
+      "answer": "Acids are sour substances that turn blue litmus red and have a pH below 7. Bases are bitter, soapy substances that turn red litmus blue and have a pH above 7. Neutral substances like pure water have a pH of 7."
+    },
+    {
+      "id": "math_pythagoras",
+      "class": "6-12",
+      "subject": "Mathematics",
+      "topic": "Geometry",
+      "category": "textbook",
+      "questions": [
+        "what is pythagoras theorem",
+        "state pythagoras theorem",
+        "pythagorean theorem formula"
+      ],
+      "keywords": ["pythagoras", "pythagorean", "hypotenuse"],
+      "answer": "Pythagoras' theorem states that in a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides: a squared plus b squared equals c squared."
+    },
+    {
+      "id": "math_quadratic_formula",
+      "class": "9-12",
+      "subject": "Mathematics",
+      "topic": "Quadratic Equations",
+      "category": "textbook",
+      "questions": [
+        "what is the quadratic formula",
+        "quadratic equation formula",
+        "how to solve quadratic equation using formula"
+      ],
+      "keywords": ["quadratic formula", "quadratic equation"],
+      "answer": "For a quadratic equation ax squared plus bx plus c equals 0 (where a is not 0), the quadratic formula is x = (-b plus or minus square root of (b squared - 4ac)) divided by 2a."
+    },
+    {
+      "id": "math_circle_area_perimeter",
+      "class": "5-10",
+      "subject": "Mathematics",
+      "topic": "Mensuration",
+      "category": "textbook",
+      "questions": [
+        "formula for area and circumference of a circle",
+        "area of a circle formula",
+        "circumference of a circle formula"
+      ],
+      "keywords": ["area", "circumference", "circle"],
+      "answer": "For a circle of radius r, the area is pi times r squared, and the circumference (perimeter) is 2 times pi times r, where pi is approximately 3.14 or 22/7."
+    },
+    {
+      "id": "math_prime_numbers",
+      "class": "1-10",
+      "subject": "Mathematics",
+      "topic": "Number System",
+      "category": "academic_doubt",
+      "questions": [
+        "what is a prime number",
+        "define prime numbers",
+        "give examples of prime numbers"
+      ],
+      "keywords": ["prime number", "prime numbers"],
+      "answer": "A prime number is a natural number greater than 1 that has exactly two factors: 1 and itself. Examples include 2, 3, 5, 7, 11, and 13. Note that 2 is the only even prime number."
+    },
+    {
+      "id": "math_percentage",
+      "class": "4-10",
+      "subject": "Mathematics",
+      "topic": "Percentage",
+      "category": "academic_doubt",
+      "questions": [
+        "how to calculate percentage",
+        "what is the formula for percentage",
+        "percentage formula"
+      ],
+      "keywords": ["percentage", "calculate percentage"],
+      "answer": "To calculate a percentage, divide the obtained value by the total value and multiply by 100. That is: Percentage = (Part / Whole) x 100."
+    },
+    {
+      "id": "eng_parts_of_speech",
+      "class": "1-10",
+      "subject": "English",
+      "topic": "Grammar",
+      "category": "textbook",
+      "questions": [
+        "what are parts of speech",
+        "name the 8 parts of speech",
+        "parts of speech in english grammar"
+      ],
+      "keywords": ["parts of speech", "noun", "pronoun", "verb"],
+      "answer": "The eight main parts of speech in English grammar are Noun, Pronoun, Verb, Adjective, Adverb, Preposition, Conjunction, and Interjection."
+    },
+    {
+      "id": "eng_noun_verb",
+      "class": "1-8",
+      "subject": "English",
+      "topic": "Grammar",
+      "category": "academic_doubt",
+      "questions": [
+        "what is a noun and a verb",
+        "difference between noun and verb",
+        "define noun and verb"
+      ],
+      "keywords": ["noun", "verb"],
+      "answer": "A noun is a naming word for a person, place, animal, or thing (for example, 'school' or 'book'). A verb is an action or state word that tells what the subject does or is (for example, 'run', 'read', or 'is')."
+    },
+    {
+      "id": "soc_first_cm_kerala",
+      "class": "1-12",
+      "subject": "Social Science",
+      "topic": "Kerala History",
+      "category": "textbook",
+      "questions": [
+        "who was the first chief minister of kerala",
+        "first chief minister of kerala",
+        "first cm of kerala"
+      ],
+      "keywords": ["first chief minister", "kerala", "first cm"],
+      "answer": "The first Chief Minister of Kerala was E. M. S. Namboodiripad, who took office on 5 April 1957."
+    },
+    {
+      "id": "soc_first_pm_india",
+      "class": "1-12",
+      "subject": "Social Science",
+      "topic": "Indian History",
+      "category": "textbook",
+      "questions": [
+        "who was the first prime minister of india",
+        "first prime minister of india",
+        "first pm of india"
+      ],
+      "keywords": ["first prime minister", "india", "first pm"],
+      "answer": "The first Prime Minister of India was Pandit Jawaharlal Nehru, who served from 1947 to 1964."
+    },
+    {
+      "id": "soc_democracy",
+      "class": "6-12",
+      "subject": "Social Science",
+      "topic": "Civics",
+      "category": "textbook",
+      "questions": [
+        "what is democracy",
+        "define democracy",
+        "meaning of democracy"
+      ],
+      "keywords": ["democracy"],
+      "answer": "Democracy is a system of government in which power is vested in the people, who rule either directly or through freely elected representatives. As Abraham Lincoln described it, democracy is government of the people, by the people, for the people."
+    },
+    {
+      "id": "gen_study_tips",
+      "class": "all",
+      "subject": "General",
+      "topic": "Study Skills",
+      "category": "general_education",
+      "questions": [
+        "how to study effectively",
+        "give me study tips",
+        "tips for exam preparation",
+        "how to prepare for exams"
+      ],
+      "keywords": ["study effectively", "study tips", "exam preparation", "prepare for exams"],
+      "answer": "To study effectively: break your syllabus into small daily targets, study in focused 25-minute blocks with short 5-minute breaks, revise key concepts in your own words, and practice past questions regularly."
+    },
+    {
+      "id": "gen_pomodoro",
+      "class": "all",
+      "subject": "General",
+      "topic": "Study Skills",
+      "category": "general_education",
+      "questions": [
+        "what is pomodoro technique",
+        "explain pomodoro technique",
+        "how does pomodoro work"
+      ],
+      "keywords": ["pomodoro"],
+      "answer": "The Pomodoro Technique is a time-management method where you study with full focus for 25 minutes and then take a 5-minute break. After four cycles, you take a longer 15 to 30-minute break to stay fresh."
+    }
+  ]
+}
+

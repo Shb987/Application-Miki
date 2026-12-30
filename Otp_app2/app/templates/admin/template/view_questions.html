@@ -1,531 +1,281 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description"
-    content="Riho admin is super flexible, powerful, clean &amp; modern responsive bootstrap 5 admin template with unlimited possibilities.">
-  <meta name="keywords"
-    content="admin template, Riho admin template, dashboard template, flat admin template, responsive admin template, web app">
-  <meta name="author" content="pixelstrap">
-  <link rel="icon" href="/assets/images/favicon.png" type="image/x-icon">
-  <link rel="shortcut icon" href="/assets/images/favicon.png" type="image/x-icon">
-  <title>Rihos - Premium Admin Template</title>
-  <!-- Google font-->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&amp;display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" type="text/css" href="/assets/css/font-awesome.css">
-  <!-- ico-font-->
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/icofont.css">
-  <!-- Themify icon-->
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/themify.css">
-  <!-- Flag icon-->
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/flag-icon.css">
-  <!-- Feather icon-->
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/feather-icon.css">
-  <!-- Plugins css start-->
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/slick.css">
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/slick-theme.css">
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/scrollbar.css">
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/animate.css">
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/echart.css">
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/date-picker.css">
-  <!-- Plugins css Ends-->
-  <!-- Bootstrap css-->
-  <link rel="stylesheet" type="text/css" href="/assets/css/vendors/bootstrap.css">
-  <!-- App css-->
-  <link rel="stylesheet" type="text/css" href="/assets/css/style.css">
-  <link id="color" rel="stylesheet" href="/assets/css/color-1.css" media="screen">
-  <!-- Responsive css-->
-  <link rel="stylesheet" type="text/css" href="/assets/css/responsive.css">
-  <link rel="stylesheet" type="text/css" href="/assets/css/miki-skeleton.css">
-  <script src="/assets/js/miki-skeleton.js"></script>
-  <style>
-    .paper-card {
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        border-radius: 16px;
-    }
-    .paper-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 15px 30px rgba(0,0,0,0.08) !important;
-    }
-    .btn-miki {
-        background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%) !important;
-        border: none !important;
-        color: white !important;
-    }
-    .btn-miki:hover {
-        background: linear-gradient(135deg, #086b6b 0%, #064d4d 100%) !important;
-        box-shadow: 0 4px 15px rgba(25, 161, 161, 0.3);
-    }
-    .btn-outline-miki {
-        border: 2px solid #C44ECC !important;
-        color: #086b6b !important;
-        background: transparent;
-        transition: all 0.3s;
-    }
-    .btn-outline-miki:hover {
-        background: rgba(25, 161, 161, 0.1);
-        color: #064d4d !important;
-    }
-    .dark-only,
-    body.dark-only {
-        background-color: #16171d !important;
-        color: #e2e8f0 !important;
-    }
-    .dark-only .paper-card,
-    body.dark-only .paper-card {
-        background-color: #20232e !important;
-        border: 1px solid #2e3243 !important;
-        color: #f1f5f9 !important;
-    }
-    .dark-only .text-dark,
-    body.dark-only .text-dark {
-        color: #f1f5f9 !important;
-    }
-    .dark-only .btn-outline-miki,
-    body.dark-only .btn-outline-miki {
-        border-color: #38bdf8 !important;
-        color: #38bdf8 !important;
-    }
-    .dark-only .btn-outline-miki:hover,
-    body.dark-only .btn-outline-miki:hover {
-        background: rgba(56, 189, 248, 0.15) !important;
-        color: #7dd3fc !important;
-    }
+{% block title %}View Questions{% endblock %}
 
-    /* Profile Dropdown & Hover Persistence (Slow Pointer Support) */
-    .profile-nav.onhover-dropdown {
-      position: relative;
-    }
-    .profile-nav.onhover-dropdown::after {
-      content: "";
-      position: absolute;
-      top: 100%;
-      left: -20px;
-      right: -20px;
-      height: 25px;
-      background: transparent;
-      pointer-events: none;
-      z-index: 10;
-    }
-    .profile-nav.onhover-dropdown:hover::after,
-    .profile-nav.onhover-dropdown.active::after,
-    .profile-nav.onhover-dropdown.show::after {
-      pointer-events: auto;
-    }
-    .profile-nav .profile-dropdown {
-      top: 50px !important;
-      right: 0 !important;
-      left: auto !important;
-      min-width: 175px !important;
-      border-radius: 8px !important;
-    }
-    .onhover-show-div {
-      transition: opacity 0.22s ease-out, visibility 0.22s ease-out, transform 0.22s ease-out !important;
-      transition-delay: 0.25s !important;
-    }
-    .onhover-dropdown:hover .onhover-show-div,
-    .onhover-dropdown.active .onhover-show-div,
-    .onhover-dropdown.show .onhover-show-div,
-    .onhover-show-div.active,
-    .onhover-show-div.show {
-      transition-delay: 0s !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      transform: translateY(0px) !important;
-      pointer-events: auto !important;
-    }
-    .profile-dropdown li a {
-      display: flex !important;
-      align-items: center !important;
-      gap: 10px !important;
-      padding: 8px 14px !important;
-      border-radius: 6px !important;
-      font-size: 13.5px !important;
-      font-weight: 500 !important;
-      width: 100% !important;
-      box-sizing: border-box !important;
-    }
+{% block head %}
+<style>
+  .paper-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 16px;
+  }
+  .paper-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08) !important;
+  }
+  .btn-miki {
+    background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%) !important;
+    border: none !important;
+    color: white !important;
+  }
+  .btn-miki:hover {
+    background: linear-gradient(135deg, #b03eb8 0%, #5230c4 100%) !important;
+    box-shadow: 0 4px 15px rgba(96, 60, 216, 0.3);
+  }
+  .btn-outline-miki {
+    border: 2px solid #C44ECC !important;
+    color: #603CD8 !important;
+    background: transparent;
+    transition: all 0.3s;
+  }
+  .btn-outline-miki:hover {
+    background: rgba(196, 78, 204, 0.1);
+    color: #4f2cc2 !important;
+  }
+  body.dark-only .paper-card,
+  html.dark-only .paper-card {
+    background-color: #20232e !important;
+    border: 1px solid #2e3243 !important;
+    color: #f1f5f9 !important;
+  }
+  body.dark-only .text-dark,
+  html.dark-only .text-dark {
+    color: #f1f5f9 !important;
+  }
+  body.dark-only .btn-outline-miki,
+  html.dark-only .btn-outline-miki {
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+  }
+  body.dark-only .btn-outline-miki:hover,
+  html.dark-only .btn-outline-miki:hover {
+    background: rgba(56, 189, 248, 0.15) !important;
+    color: #7dd3fc !important;
+  }
+</style>
+{% endblock %}
 
-    /* MIKI View Questions Loading State Zero-FOUC Config */
-    html { background-color: #f7f6fc; }
-    html.dark-only { background-color: #161925; }
-    body { background-color: #f7f6fc; }
-    body.dark-only { background-color: #161925; }
-    .page-body { position: relative !important; }
-
-    .page-body > .loader-wrapper {
-      position: absolute !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-      width: 100% !important;
-      min-height: calc(100vh - 120px) !important;
-      z-index: 50 !important;
-      background-color: #f7f6fc !important;
-      display: block !important;
-      padding: 24px 30px !important;
-      margin: 0 !important;
-      pointer-events: all !important;
-      overflow: hidden !important;
-      transition: opacity 0.35s ease, visibility 0.35s ease !important;
-    }
-    html.dark-only .page-body > .loader-wrapper,
-    body.dark-only .page-body > .loader-wrapper {
-      background-color: #161925 !important;
-    }
-  </style>
-</head>
-
-<body>
-  <!-- Top Module Navigation Progress Bar -->
-  <div id="miki-top-progress-bar"></div>
-  <!-- tap on top starts-->
-  <div class="tap-top"><i data-feather="chevrons-up"></i></div>
-  <!-- tap on tap ends-->
-  <!-- page-wrapper Start-->
-  <div class="page-wrapper compact-wrapper" id="pageWrapper">
-    <!-- Page Header Start-->
-    <div class="page-header">
-      <div class="header-wrapper row m-0">
-        <div class="header-logo-wrapper col-auto p-0">
-          <div class="logo-wrapper"> <a href="index.html"><img class="img-fluid for-light"
-                src="/assets/images/logo/logo_dark.png" alt="logo-light"><img class="img-fluid for-dark"
-                src="/assets/images/logo/logo.png" alt="logo-dark"></a></div>
-          <div class="toggle-sidebar"> <i class="status_toggle middle sidebar-toggle" data-feather="align-center"></i>
-          </div>
-        </div>
-        <div class="left-header col-xxl-5 col-xl-6 col-lg-5 col-md-4 col-sm-3 p-0">
-          <div> <a class="toggle-sidebar" href="#"> <i class="iconly-Category icli"> </i></a>
-            <div class="d-flex align-items-center gap-2 ">
-              <h4 class="f-w-600">Welcome <span id="admin-name" style="text-transform: capitalize;">Admin</span></h4>
-              <script>
-                (function() {
-                  try {
-                    var u = localStorage.getItem("admin_username");
-                    if (u) {
-                      var el = document.getElementById("admin-name");
-                      if (el) el.textContent = u.charAt(0).toUpperCase() + u.slice(1);
-                    }
-                  } catch(e) {}
-                })();
-              </script>
-              <img class="mt-0" src="/assets/images/hand.gif" alt="hand-gif">
-            </div>
-          </div>
-          <div class="welcome-content d-xl-block d-none"><span class="text-truncate col-12">Here’s what’s happening with
-              your store todays. </span></div>
-        </div>
-        <div class="nav-right col-xxl-7 col-xl-6 col-md-7 col-8 pull-right right-header p-0 ms-auto">
-          <ul class="nav-menus">
-            <li class="onhover-dropdown">
-              <div class="mode"><i class="moon" data-feather="moon"> </i></div>
-            </li>
-            <li class="profile-nav onhover-dropdown">
-              <div class="media profile-media d-flex align-items-center">
-                <img class="img-fluid rounded-circle me-2 admin-avatar-img" src="/assets/images/dashboard/profile.png" alt="Admin" style="width: 38px; height: 38px; object-fit: cover; border: 2px solid #C44ECC; flex-shrink: 0;">
-                <div class="media-body d-block" style="min-width:90px">
-                  <div class="d-flex align-items-center gap-2"> <span id="header-profile-name" style="font-weight:600; font-size:0.9rem;"><span class="miki-header-skeleton-line" style="width: 55px; height: 13px;"></span></span><i class="middle fa fa-angle-down"> </i></div>
-                  <p class="mb-0 font-roboto" id="header-profile-role" style="font-size:0.75rem; color:#888; text-transform:capitalize;"><span class="miki-header-skeleton-line" style="width: 42px; height: 10px;"></span></p>
-                </div>
-              </div>
-              <ul class="profile-dropdown onhover-show-div">
-                <li><a href="javascript:void(0)" onclick="logout()"><i data-feather="log-out"></i><span>Log Out</span></a></li>
-              </ul>
-            </li>
-          </ul>
-        </div>
-        <script class="result-template" type="text/x-handlebars-template">
-            <div class="ProfileCard u-cf">
-            <div class="ProfileCard-avatar"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-airplay m-0"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"></path><polygon points="12 15 17 21 7 21 12 15"></polygon></svg></div>
-            <div class="ProfileCard-details">
-            <div class="ProfileCard-realName">{{name}}</div>
-            </div>
-            </div>
-          </script>
-        <script class="empty-template"
-          type="text/x-handlebars-template"><div class="EmptyMessage">Your search turned up 0 results. This most likely means the backend is down, yikes!</div></script>
+{% block content %}
+<div class="container-fluid">
+  <div class="page-title">
+    <div class="row">
+      <div class="col-6">
+        <h4>View Questions</h4>
       </div>
-    </div>
-    <!-- Page Header Ends                              -->
-    <!-- Page Body Start-->
-    <div class="page-body-wrapper">
-      <!-- Page Sidebar Start-->
-      {% include "sidebar.html" %}
-      <!-- Page Sidebar Ends-->
-      <div class="page-body" style="position: relative;">
-        <div class="container-fluid">
-          <div class="page-title">
-            <div class="row">
-              <div class="col-6">
-                <h4>View Questions</h4>
-              </div>
-              <div class="col-6">
-                <ol class="breadcrumb">
-                  <li class="breadcrumb-item"><a href="index.html">
-                      <svg class="stroke-icon">
-                        <use href="/assets/svg/icon-sprite.svg#stroke-home"></use>
-                      </svg></a></li>
-                  <li class="breadcrumb-item">Dashboard</li>
-                  <!-- <li class="breadcrumb-item active">Default</li> -->
-                </ol>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="container-fluid mt-4 mb-5">
-          <div class="row">
-            <div class="col-sm-12 col-xl-12 mx-auto">
-              <div class="card shadow rounded-4 border-0">
-                <div class="card-header text-white rounded-top-4 d-flex align-items-center mb-0" style="background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%) !important; padding: 20px 24px;">
-                  <i data-feather="monitor" class="me-2 text-white"></i>
-                  <h4 class="mb-0 text-white fw-bold">View Question Papers</h4>
-                </div>
-
-                <div class="card-body p-4 bg-white">
-                  <div class="row g-4 mb-3">
-                    <div class="col-md-5">
-                      <label class="form-label fw-bold font-primary"><i class="icofont icofont-graduate-alt me-1"></i> Standard</label>
-                      <select id="filterStandard" class="form-select shadow-sm py-2 px-3 rounded-3" style="border: 1px solid #dcdfe4; background-color: #fff;"></select>
-                    </div>
-
-                    <div class="col-md-5">
-                      <label class="form-label fw-bold font-primary"><i class="icofont icofont-book-alt me-1"></i> Subject</label>
-                      <select id="filterSubject" class="form-select shadow-sm py-2 px-3 rounded-3" style="border: 1px solid #dcdfe4; background-color: #fff;"></select>
-                    </div>
-
-                    <div class="col-md-2 d-flex align-items-end">
-                      <button class="btn btn-miki w-100 rounded-pill py-2 shadow fw-bold" onclick="loadGeneratedFiltered()">
-                        <i class="icofont icofont-search-job me-1"></i> Search
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-sm-12 col-xl-12 mx-auto">
-              <div id="results"></div>
-            </div>
-          </div>
-
-        </div>
-
+      <div class="col-6">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a href="/admin-panel/user-management-page">
+              <svg class="stroke-icon">
+                <use href="/assets/svg/icon-sprite.svg#stroke-home"></use>
+              </svg>
+            </a>
+          </li>
+          <li class="breadcrumb-item">Exam Module</li>
+          <li class="breadcrumb-item active">View Questions</li>
+        </ol>
       </div>
-      <!-- footer start-->
-      <footer class="footer">
-        <div class="container-fluid">
-          <div class="row">
-            <div class="col-md-12 footer-copyright text-center">
-              <p class="mb-0">Copyright 2024 © Riho theme by pixelstrap</p>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   </div>
-  <!-- latest jquery-->
-  <script src="/assets/js/jquery.min.js"></script>
-  <!-- Bootstrap js-->
-  <script src="/assets/js/bootstrap/bootstrap.bundle.min.js"></script>
-  <!-- feather icon js-->
-  <script src="/assets/js/icons/feather-icon/feather.min.js"></script>
-  <script src="/assets/js/icons/feather-icon/feather-icon.js"></script>
-  <!-- scrollbar js-->
-  <script src="/assets/js/scrollbar/simplebar.js"></script>
-  <script src="/assets/js/scrollbar/custom.js"></script>
-  <!-- Sidebar jquery-->
-  <script src="/assets/js/config.js"></script>
-  <!-- Plugins JS start-->
-  <script src="/assets/js/sidebar-menu.js"></script>
-  <script src="/assets/js/sidebar-pin.js"></script>
-  <script src="/assets/js/slick/slick.min.js"></script>
-  <script src="/assets/js/slick/slick.js"></script>
-  <script src="/assets/js/header-slick.js"></script>
-  <!-- Plugins JS Ends-->
-  <!-- Theme js-->
-  <script src="/assets/js/script.js"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const token = localStorage.getItem("admin_token");
-      if (!token) {
-        window.location.replace("/admin-panel/login");
+</div>
+
+<div class="container-fluid mt-3 mb-5">
+  <div class="row">
+    <div class="col-sm-12 col-xl-12 mx-auto">
+      <div class="card shadow rounded-4 border-0">
+        <div class="card-header text-white rounded-top-4 d-flex align-items-center mb-0"
+          style="background: linear-gradient(135deg, #C44ECC 0%, #603CD8 100%) !important; padding: 20px 24px;">
+          <i data-feather="monitor" class="me-2 text-white"></i>
+          <h4 class="mb-0 text-white fw-bold">View Question Papers</h4>
+        </div>
+
+        <div class="card-body p-4 rounded-bottom-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label fw-bold font-primary mb-2">
+                <i class="icofont icofont-graduate-alt me-1"></i> Standard
+              </label>
+              <select id="filterStandard" class="form-select shadow-sm px-3 rounded-3" style="height: 44px;">
+                <option value="">Select Standard</option>
+              </select>
+            </div>
+
+            <div class="col-md-5">
+              <label class="form-label fw-bold font-primary mb-2">
+                <i class="icofont icofont-book-alt me-1"></i> Subject
+              </label>
+              <select id="filterSubject" class="form-select shadow-sm px-3 rounded-3" style="height: 44px;">
+                <option value="">Select Subject</option>
+              </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+              <button class="btn btn-miki w-100 rounded-pill shadow fw-bold d-flex align-items-center justify-content-center"
+                style="height: 44px;" onclick="loadGeneratedFiltered()">
+                <i class="icofont icofont-search-job me-1"></i> Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-sm-12 col-xl-12 mx-auto">
+      <div id="results"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const authToken = window.token || localStorage.getItem("admin_token");
+    if (!authToken) {
+      window.location.replace("/admin-panel/login");
+      return;
+    }
+
+    async function loadStandardsForFilter() {
+      try {
+        const res = await fetch("/admin-panel/standards", {
+          headers: { "Authorization": "Bearer " + authToken }
+        });
+        const data = await res.json();
+        const select = document.getElementById("filterStandard");
+        select.innerHTML = `<option value="">Select Standard</option>`;
+        (data.standards || []).forEach(s => {
+          select.innerHTML += `<option value="${s}">${s}</option>`;
+        });
+      } catch (err) {
+        console.error("Error loading standards:", err);
+      } finally {
+        if (window.MikiSkeleton) window.MikiSkeleton.hidePageLoader();
+      }
+    }
+
+    document.getElementById("filterStandard").addEventListener("change", async function () {
+      const std = this.value;
+      const subjectSel = document.getElementById("filterSubject");
+      subjectSel.innerHTML = `<option value="">Select Subject</option>`;
+      if (!std) return;
+      try {
+        const res = await fetch(`/admin-panel/subjects/${encodeURIComponent(std)}`, {
+          headers: { "Authorization": "Bearer " + authToken }
+        });
+        const data = await res.json();
+        (data.subjects || []).forEach(sub => {
+          subjectSel.innerHTML += `<option value="${sub}">${sub}</option>`;
+        });
+      } catch (err) {
+        console.error("Error loading subjects:", err);
+      }
+    });
+
+    async function loadGeneratedFiltered() {
+      const std = document.getElementById("filterStandard").value;
+      const subj = document.getElementById("filterSubject").value;
+      const container = document.getElementById("results");
+
+      if (!std || !subj) {
+        container.innerHTML = `<div class="alert alert-warning rounded-3 shadow-sm border-0">Please select both <strong>Standard</strong> and <strong>Subject</strong> to search question papers.</div>`;
         return;
       }
 
-      // Logout function
-      window.logout = function () {
-        localStorage.removeItem("admin_token");
-        window.location.href = "/admin-panel/login";
-      };
+      container.innerHTML = `<div class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>Loading question papers...</div>`;
 
-      async function loadAdminProfile() {
-        try {
-          const res = await fetch(`/admin-panel/get_details`, {
-            headers: { "Authorization": "Bearer " + token }
-          });
-          if (!res.ok) return;
-          const data = await res.json();
-          const headerNameEl = document.getElementById("header-profile-name");
-          if (headerNameEl) headerNameEl.innerText = (data.username || "Admin") + " ";
-          const headerRoleEl = document.getElementById("header-profile-role");
-          if (headerRoleEl && data.role) {
-            headerRoleEl.innerText = data.role.charAt(0).toUpperCase() + data.role.slice(1);
-          }
-        } catch (e) {}
-      }
-      loadAdminProfile();
+      try {
+        const res = await fetch(`/admin-panel/generated-papers/filter?standard=${encodeURIComponent(std)}&subject=${encodeURIComponent(subj)}`, {
+          headers: { "Authorization": "Bearer " + authToken }
+        });
+        const papers = await res.json();
+        container.innerHTML = "";
 
-      async function loadStandardsForFilter() {
-        try {
-          const res = await fetch("/admin-panel/standards", {
-            headers: { "Authorization": "Bearer " + token }
-          });
-          const data = await res.json();
-          const select = document.getElementById("filterStandard");
-          select.innerHTML = `<option value="">Select</option>`;
-          data.standards.forEach(s => {
-            select.innerHTML += `<option value="${s}">${s}</option>`;
-          });
-        } catch (err) {
-          alert("Error loading standards: " + err.message);
-        }
-      }
-
-      document.getElementById("filterStandard").addEventListener("change", async function () {
-        const std = this.value;
-        if (!std) return;
-        try {
-          const res = await fetch(`/admin-panel/subjects/${encodeURIComponent(std)}`, {
-            headers: { "Authorization": "Bearer " + token }
-          });
-          const data = await res.json();
-          const subjectSel = document.getElementById("filterSubject");
-          subjectSel.innerHTML = `<option value="">Select</option>`;
-          data.subjects.forEach(sub => {
-            subjectSel.innerHTML += `<option value="${sub}">${sub}</option>`;
-          });
-        } catch (err) {
-          alert("Error loading subjects: " + err.message);
-        }
-      });
-
-      async function loadGeneratedFiltered() {
-        const std = document.getElementById("filterStandard").value;
-        const subj = document.getElementById("filterSubject").value;
-
-        if (!std || !subj) {
-          alert("Please choose both Standard & Subject");
+        if (!papers.length) {
+          container.innerHTML = "<div class='alert alert-info rounded-3 border-0 shadow-sm'>No generated papers found.</div>";
           return;
         }
 
-        try {
-          const res = await fetch(`/admin-panel/generated-papers/filter?standard=${encodeURIComponent(std)}&subject=${encodeURIComponent(subj)}`, {
-            headers: { "Authorization": "Bearer " + token }
-          });
-          const papers = await res.json();
-          const container = document.getElementById("results");
-          container.innerHTML = "";
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "row g-4";
+        container.appendChild(rowDiv);
 
-          if (!papers.length) {
-            container.innerHTML = "<div class='alert alert-info'>No generated papers found.</div>";
-            return;
-          }
+        papers.forEach(p => {
+          const col = document.createElement("div");
+          col.className = "col-xl-6 col-md-12";
 
-          const rowDiv = document.createElement("div");
-          rowDiv.className = "row g-4";
-          container.appendChild(rowDiv);
+          const pdfUrl = p.pdf_url || p.download_url;
+          const pdfBtn = pdfUrl
+            ? `<a href="${pdfUrl}" target="_blank" class="btn btn-outline-miki flex-grow-1 rounded-pill fw-bold d-flex align-items-center justify-content-center">
+                <i data-feather="download" class="me-2" style="width:18px;"></i> Download PDF
+              </a>`
+            : `<span class="badge bg-secondary py-2 px-3 flex-grow-1 text-center rounded-pill d-flex align-items-center justify-content-center">PDF Not Ready</span>`;
 
-          papers.forEach(p => {
-            const col = document.createElement("div");
-            col.className = "col-xl-6 col-md-12";
+          const chapters = (p.paper && Array.isArray(p.paper.chapters_used)) ? p.paper.chapters_used : [];
+          const paperId = (p.paper && p.paper.paper_id) ? p.paper.paper_id : p._id;
 
-            const pdfUrl = p.pdf_url || p.download_url;
-            const pdfBtn = pdfUrl ?
-              `<a href="${pdfUrl}" target="_blank" class="btn btn-outline-miki flex-grow-1 rounded-pill fw-bold d-flex align-items-center justify-content-center">
-                  <i data-feather="download" class="me-2" style="width:18px;"></i> Download PDF
-              </a>` :
-              `<span class="badge bg-secondary py-2 px-3 flex-grow-1 text-center rounded-pill d-flex align-items-center justify-content-center">PDF Not Ready</span>`;
-
-            col.innerHTML = `
-                <div class="card shadow-sm border-0 h-100 paper-card">
-                    <div class="card-body p-4 d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <h5 class="fw-bold mb-0 text-dark d-flex align-items-center">
-                                <i data-feather="file-text" style="color:#C44ECC;" class="me-2"></i>
-                                <span class="text-truncate" style="max-width: 200px;" title="${p.paper.paper_id}">${p.paper.paper_id}</span>
-                            </h5>
-                            <span class="badge bg-light text-dark shadow-sm px-3 py-2 border rounded-pill d-flex align-items-center">
-                                <i data-feather="calendar" class="me-1" style="width:14px;height:14px;"></i> 
-                                ${new Date(p.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}
-                            </span>
-                        </div>
-                        
-                        <div class="mb-4 flex-grow-1">
-                            <h6 class="text-muted fw-bold mb-2 text-uppercase" style="font-size:0.75rem; letter-spacing:0.5px;">Chapters Included</h6>
-                            <div class="d-flex flex-wrap gap-2">
-                                ${p.paper.chapters_used.map(chap => `
-                                    <span class="badge px-3 py-2" style="background-color:rgba(25,161,161,0.12); color:#086b6b; border:1px solid rgba(25,161,161,0.25); font-weight:600; font-size:0.8rem;">
-                                        <i data-feather="book-open" class="me-1" style="width:12px;height:12px; margin-top:-2px;"></i> ${chap}
-                                    </span>
-                                `).join('')}
-                            </div>
-                        </div>
-                        
-                        <div class="d-flex gap-2 border-top pt-4 mt-auto">
-                            ${pdfBtn}
-                            <button class="btn btn-danger rounded-pill fw-bold px-4 d-flex align-items-center justify-content-center shadow-sm" onclick="deletePaper('${p._id}')" title="Delete">
-                                <i data-feather="trash-2" style="width:18px;"></i>
-                            </button>
-                        </div>
-                    </div>
+          col.innerHTML = `
+            <div class="card shadow-sm border-0 h-100 paper-card">
+              <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <h5 class="fw-bold mb-0 text-dark d-flex align-items-center">
+                    <i data-feather="file-text" style="color:#C44ECC;" class="me-2"></i>
+                    <span class="text-truncate" style="max-width: 200px;" title="${paperId}">${paperId}</span>
+                  </h5>
+                  <span class="badge bg-light text-dark shadow-sm px-3 py-2 border rounded-pill d-flex align-items-center">
+                    <i data-feather="calendar" class="me-1" style="width:14px;height:14px;"></i>
+                    ${new Date(p.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                  </span>
                 </div>
-            `;
-            rowDiv.appendChild(col);
-          });
-          
-          // Initialize feather icons for new DOM elements
-          if (typeof feather !== 'undefined') {
-              feather.replace();
-          }
-        } catch (err) {
-          alert("Error loading papers: " + err.message);
-        } finally {
-          if (window.MikiSkeleton) window.MikiSkeleton.hidePageLoader();
-          if (window.revealSidebarMenu) window.revealSidebarMenu();
+
+                <div class="mb-4 flex-grow-1">
+                  <h6 class="text-muted fw-bold mb-2 text-uppercase" style="font-size:0.75rem; letter-spacing:0.5px;">Chapters Included</h6>
+                  <div class="d-flex flex-wrap gap-2">
+                    ${chapters.map(chap => `
+                      <span class="badge px-3 py-2" style="background-color:rgba(25,161,161,0.12); color:#086b6b; border:1px solid rgba(25,161,161,0.25); font-weight:600; font-size:0.8rem;">
+                        <i data-feather="book-open" class="me-1" style="width:12px;height:12px; margin-top:-2px;"></i> ${chap}
+                      </span>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="d-flex gap-2 border-top pt-4 mt-auto">
+                  ${pdfBtn}
+                  <button class="btn btn-danger rounded-pill fw-bold px-4 d-flex align-items-center justify-content-center shadow-sm" onclick="deletePaper('${p._id}')" title="Delete">
+                    <i data-feather="trash-2" style="width:18px;"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          rowDiv.appendChild(col);
+        });
+
+        if (typeof feather !== 'undefined') {
+          feather.replace();
         }
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-danger rounded-3 border-0 shadow-sm">Error loading papers: ${err.message}</div>`;
       }
+    }
 
-      async function deletePaper(id) {
-        if (!confirm("Are you sure to delete this paper?")) return;
-        try {
-          await fetch(`/admin-panel/generated-paper/${id}`, {
-            method: "DELETE",
-            headers: { "Authorization": "Bearer " + token }
-          });
-          loadGeneratedFiltered();
-        } catch (err) {
-          alert("Error deleting paper: " + err.message);
-        }
+    async function deletePaper(id) {
+      if (!confirm("Are you sure to delete this paper?")) return;
+      try {
+        await fetch(`/admin-panel/generated-paper/${id}`, {
+          method: "DELETE",
+          headers: { "Authorization": "Bearer " + authToken }
+        });
+        loadGeneratedFiltered();
+      } catch (err) {
+        alert("Error deleting paper: " + err.message);
       }
+    }
 
-      // Initialize
-      loadStandardsForFilter();
-      if (window.revealSidebarMenu) window.revealSidebarMenu();
-
-      // Expose functions globally
-      window.loadGeneratedFiltered = loadGeneratedFiltered;
-      window.deletePaper = deletePaper;
-    });
-  </script>
-</body>
-
-</html>
+    loadStandardsForFilter();
+    window.loadGeneratedFiltered = loadGeneratedFiltered;
+    window.deletePaper = deletePaper;
+  });
+</script>
+{% endblock %}

@@ -904,8 +904,10 @@ async def get_standards(board: Optional[str] = Query(None)):
         query = {"$and": [query, base_comp_filter]}
     else:
         query = base_comp_filter
-    standards_tb = await db.textbook.distinct("standard", query)
-    standards_tc = await db.textbook_chapters.distinct("standard", query)
+    standards_tb, standards_tc = await asyncio.gather(
+        db.textbook.distinct("standard", query),
+        db.textbook_chapters.distinct("standard", query),
+    )
     standards = list(set([str(s) for s in (standards_tb + standards_tc) if s]))
     try:
         standards_sorted = sorted(standards, key=lambda x: int(x))
@@ -919,8 +921,10 @@ async def get_subjects(standard: str, board: Optional[str] = Query(None)):
     board_filter = build_board_filter(board)
     if board_filter:
         query.update(board_filter)
-    subjects_tb = await db.textbook.distinct("subject", query)
-    subjects_tc = await db.textbook_chapters.distinct("subject", query)
+    subjects_tb, subjects_tc = await asyncio.gather(
+        db.textbook.distinct("subject", query),
+        db.textbook_chapters.distinct("subject", query),
+    )
     subjects = sorted(list(set([s for s in (subjects_tb + subjects_tc) if s])))
     return {"subjects": subjects}
 
@@ -1116,51 +1120,119 @@ async def delete_textbook_chapter(textbook_id: str, chapter_name: str):
 
 @router.delete("/textbook/{textbook_id}", dependencies=[Depends(require_permission("Exams, Textbooks & Syllabus", "delete"))])
 async def delete_textbook(textbook_id: str):
-    """Delete an entire textbook and all its associated extracted chapters, passages, vectors, and status."""
+    """Delete an entire textbook and all its associated chapters, passages, vectors, syllabus, generated question papers, tasks, and PDFs."""
+    if not ObjectId.is_valid(textbook_id):
+        raise HTTPException(status_code=400, detail="Invalid textbook ID format")
+
     textbook = await db.textbook.find_one({"_id": ObjectId(textbook_id)})
     if not textbook:
         raise HTTPException(status_code=404, detail="Textbook not found")
-        
-    # Delete all extracted passages and vectors from db.textbook_chapters
-    del_result = await db.textbook_chapters.delete_many({
-        "$or": [
-            {"textbook_id": str(textbook_id)},
-            {
-                "board": textbook.get("board"),
-                "standard": str(textbook.get("standard")),
-                "state": textbook.get("state"),
-                "subject": textbook.get("subject")
-            }
-        ]
-    })
 
-    # Delete all chapter processing status entries
-    await db.chapter_status.delete_many({
-        "$or": [
-            {"textbook_id": str(textbook_id)},
-            {
-                "board": textbook.get("board"),
-                "standard": str(textbook.get("standard")),
-                "state": textbook.get("state"),
-                "subject": textbook.get("subject")
-            }
-        ]
-    })
+    tb_board = textbook.get("board")
+    tb_std = str(textbook.get("standard") or "")
+    tb_state = textbook.get("state")
+    tb_subject = textbook.get("subject")
 
-    # Delete extracted syllabus entries for this board/standard/subject
+    tb_scope_or = [
+        {"textbook_id": str(textbook_id)},
+        {
+            "board": tb_board,
+            "standard": tb_std,
+            "state": tb_state,
+            "subject": tb_subject,
+        },
+    ]
+
+    # 1. Delete all extracted passages and vectors from db.textbook_chapters
+    del_result = await db.textbook_chapters.delete_many({"$or": tb_scope_or})
+
+    # 2. Delete all chapter processing status entries
+    await db.chapter_status.delete_many({"$or": tb_scope_or})
+
+    # 3. Delete extracted syllabus entries for this board/standard/subject
     await db.syllabus.delete_many({
-        "board": textbook.get("board"),
-        "standard": str(textbook.get("standard")),
-        "subject": textbook.get("subject")
+        "board": tb_board,
+        "standard": tb_std,
+        "subject": tb_subject,
     })
 
-    # Delete the main textbook document
+    # 4. Find and delete all generated question papers (and their PDF files on disk) for this textbook
+    paper_match_clauses = [
+        {"textbook_id": str(textbook_id)},
+        {"paper.standard": tb_std, "paper.subject": tb_subject},
+        {"standard": tb_std, "subject": tb_subject},
+    ]
+    if tb_board:
+        paper_query = {
+            "$and": [
+                {"$or": paper_match_clauses},
+                {
+                    "$or": [
+                        {"paper.board": tb_board},
+                        {"board": tb_board},
+                        {"paper.board": {"$exists": False}, "board": {"$exists": False}},
+                    ]
+                },
+            ]
+        }
+    else:
+        paper_query = {"$or": paper_match_clauses}
+
+    related_papers = await db.generated_papers.find(paper_query).to_list(length=None)
+    deleted_paper_ids = []
+    deleted_task_ids = set()
+    for pdoc in related_papers:
+        deleted_paper_ids.append(str(pdoc["_id"]))
+        paper_obj = pdoc.get("paper") if isinstance(pdoc.get("paper"), dict) else {}
+        if paper_obj.get("paper_id"):
+            deleted_paper_ids.append(str(paper_obj["paper_id"]))
+        if pdoc.get("task_id"):
+            deleted_task_ids.add(str(pdoc["task_id"]))
+
+        # Remove generated PDF file(s) from disk
+        candidate_pdfs = []
+        if pdoc.get("pdf_path"):
+            candidate_pdfs.append(pdoc["pdf_path"])
+        if paper_obj.get("paper_id"):
+            candidate_pdfs.append(f"{GENERATED_PDF_DIR}/{paper_obj['paper_id']}.pdf")
+        for pdf_file in candidate_pdfs:
+            try:
+                if pdf_file and os.path.exists(pdf_file):
+                    os.remove(pdf_file)
+            except Exception as pdf_err:
+                logger.warning("Failed to remove generated paper PDF %s: %s", pdf_file, pdf_err)
+
+    del_papers_res = await db.generated_papers.delete_many(paper_query)
+
+    # 5. Delete related question generation tasks
+    task_or = [{"standard": tb_std, "subject": tb_subject}]
+    if deleted_task_ids:
+        valid_task_oids = [ObjectId(tid) for tid in deleted_task_ids if ObjectId.is_valid(tid)]
+        if valid_task_oids:
+            task_or.append({"_id": {"$in": valid_task_oids}})
+    await db.question_tasks.delete_many({"$or": task_or})
+
+    # 6. Delete related exam evaluations referencing deleted papers
+    if deleted_paper_ids:
+        await db.evaluations.delete_many({"paper_id": {"$in": deleted_paper_ids}})
+
+    # 7. Remove the textbook's own uploaded PDF if present on disk
+    for tb_path_key in ("pdf_path", "file_path"):
+        tb_file = textbook.get(tb_path_key)
+        if tb_file and os.path.exists(tb_file):
+            try:
+                os.remove(tb_file)
+            except Exception as tb_err:
+                logger.warning("Failed to remove textbook file %s: %s", tb_file, tb_err)
+
+    # 8. Delete the main textbook document
     await db.textbook.delete_one({"_id": ObjectId(textbook_id)})
-    
+
     return {
-        "status": "success", 
-        "message": f"Deleted textbook '{textbook_id}' and all extracted content successfully",
-        "deleted_passages_count": del_result.deleted_count
+        "status": "success",
+        "message": f"Deleted textbook '{textbook_id}' and all related content successfully",
+        "deleted_passages_count": del_result.deleted_count,
+        "deleted_papers_count": del_papers_res.deleted_count,
     }
 
 # --------------------------
@@ -1729,7 +1801,7 @@ async def get_generated_papers(task_id: Optional[str] = None):
         if "created_at" in d:
             d["created_at"] = to_ist_iso(d["created_at"])
         paper_info = d.get("paper", {})
-        pdf_url = _ensure_pdf_exists(d, force_rerender=True)
+        pdf_url = _ensure_pdf_exists(d, force_rerender=False)
 
         d["pdf_url"] = pdf_url
         d["download_url"] = pdf_url
@@ -1772,7 +1844,7 @@ async def get_generated_papers_filter(standard: str, subject: str):
         if "created_at" in d:
             d["created_at"] = to_ist_iso(d["created_at"])
         paper_info = d.get("paper", {})
-        pdf_url = _ensure_pdf_exists(d, force_rerender=True)
+        pdf_url = _ensure_pdf_exists(d, force_rerender=False)
 
         d["pdf_url"] = pdf_url
         d["download_url"] = pdf_url

@@ -10,6 +10,13 @@ from app.core.database import db
 from app.core.settings import settings
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, HTTPException
 from app.services.ai_tutor_service import ai_tutor_service
+from app.services.qa_feed_service import (
+    get_cached_tts_audio,
+    is_time_sensitive_query,
+    lookup_qa_feed,
+    set_cached_qa_answer,
+    set_cached_tts_audio,
+)
 import logging
 import json
 
@@ -50,6 +57,27 @@ async def save_chat_event(student_id: str, session_id: str, role: str, content: 
         })
     except Exception as e:
         logger.error(f"Error saving {role} event to MongoDB: {e}")
+
+
+async def _send_tts_audio(websocket: WebSocket, text: str, voice: str = "coral") -> None:
+    """Stream 24kHz PCM TTS audio to client, reusing cached audio for repeated responses."""
+    clean_text = (text or "").strip()
+    if not clean_text:
+        return
+    audio_bytes = get_cached_tts_audio(clean_text, voice=voice)
+    if audio_bytes is None:
+        tts_res = await client.audio.speech.create(
+            model="tts-1",
+            voice=voice,
+            input=clean_text,
+            response_format="pcm",
+        )
+        audio_bytes = tts_res.content
+        set_cached_tts_audio(clean_text, audio_bytes, voice=voice)
+
+    chunk_size = 4096
+    for i in range(0, len(audio_bytes), chunk_size):
+        await websocket.send_bytes(audio_bytes[i : i + chunk_size])
 
 
 async def handle_realtime_voice(websocket: WebSocket, student_id: str, session_id: str, student_data: dict):
@@ -141,7 +169,7 @@ async def handle_realtime_voice(websocket: WebSocket, student_id: str, session_i
                         "prompt": "Miki, Hey Miki, Mentoring Intelligence for Key Insights"
                     },
                     "temperature": 0.6,
-                    "max_response_output_tokens": 1200,
+                    "max_response_output_tokens": 450,
                     "turn_detection": {
                         "type": "server_vad",
                         "threshold": 0.65,
@@ -540,6 +568,16 @@ async def handle_fallback_voice(websocket: WebSocket, student_id: str, session_i
                 continue
 
             print(f"👤 User (Speech/Text): {user_text}", flush=True)
+
+            # ⚡ Fast Local Probable Q&A + QA Cache Lookup (Zero OpenAI LLM cost)
+            qa_hit = await lookup_qa_feed(user_text, student_class=student_class)
+            if qa_hit and qa_hit.get("answer"):
+                qa_answer = qa_hit["answer"].strip()
+                print(f"⚡ Miki ({qa_hit.get('source', 'PROBABLE_QA')}): {qa_answer}", flush=True)
+                await websocket.send_text(json.dumps({"type": "text_response", "text": qa_answer}))
+                await _send_tts_audio(websocket, qa_answer, voice="coral")
+                continue
+
             await save_chat_event(student_id, session_id, "user", user_text)
 
             # Generate AI text response (with live web_search & textbook_search tools for current affairs)
@@ -580,11 +618,12 @@ async def handle_fallback_voice(websocket: WebSocket, student_id: str, session_i
             ]
 
             response = await client.chat.completions.create(
-                model="gpt-4o",
+                model="gpt-4o-mini",
                 messages=chat_messages,
                 tools=fallback_tools,
                 tool_choice="auto",
-                max_tokens=300
+                temperature=0.5,
+                max_tokens=220
             )
 
             msg = response.choices[0].message
@@ -611,31 +650,24 @@ async def handle_fallback_voice(websocket: WebSocket, student_id: str, session_i
                     })
 
                 response = await client.chat.completions.create(
-                    model="gpt-4o",
+                    model="gpt-4o-mini",
                     messages=chat_messages,
-                    max_tokens=300
+                    temperature=0.5,
+                    max_tokens=220
                 )
 
             ai_text = (response.choices[0].message.content or "").strip()
             print(f"🤖 Miki: {ai_text}", flush=True)
 
+            if not is_time_sensitive_query(user_text) and ai_text:
+                set_cached_qa_answer(user_text, student_class, ai_text, "VOICE")
+
             # Send text response back to Flutter / Client UI
             await websocket.send_text(json.dumps({"type": "text_response", "text": ai_text}))
             await save_chat_event(student_id, session_id, "assistant", ai_text)
 
-            # Generate audio speech stream (PCM 24kHz)
-            tts_res = await client.audio.speech.create(
-                model="tts-1",
-                voice="coral",
-                input=ai_text,
-                response_format="pcm"
-            )
-            
-            # Stream binary audio bytes to client
-            audio_bytes = tts_res.content
-            chunk_size = 2048
-            for i in range(0, len(audio_bytes), chunk_size):
-                await websocket.send_bytes(audio_bytes[i:i + chunk_size])
+            # Generate & stream audio speech (PCM 24kHz, cached for repeated phrases)
+            await _send_tts_audio(websocket, ai_text, voice="coral")
 
             if hasattr(response, 'usage') and response.usage:
                 from app.utils.ai_usage_logger import log_ai_usage
